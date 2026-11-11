@@ -17,6 +17,7 @@ import { useMounted } from "@/lib/use-mounted";
 
 import { Kbd, Tip } from "../ui/primitives";
 import { StatusDot } from "../ui/status";
+import { AutopilotButton, AutopilotDock } from "./autopilot-dock";
 import { CommandPalette } from "./command-palette";
 import { OrbitMark } from "./logo";
 import { NAV } from "./nav";
@@ -54,10 +55,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar onSearch={() => setPaletteOpen(true)} onMenu={() => setMobileNav(true)} />
         <ReadOnlyBanner />
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+          <div key={pathname} className="page-enter mx-auto w-full max-w-[1480px] px-4 py-6 pb-28 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <AutopilotDock />
     </div>
   );
 }
@@ -162,6 +164,7 @@ function TopBar({ onSearch, onMenu }: { onSearch: () => void; onMenu: () => void
         </Tip>
       )}
       <div className="ml-auto flex items-center gap-1.5">
+        {health && !health.read_only && <AutopilotButton className="mr-1 max-md:hidden" />}
         <button onClick={onSearch}
           className="flex h-8 w-60 items-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 text-xs text-muted transition-colors hover:border-border-strong max-sm:w-8 max-sm:justify-center">
           <Search className="h-3.5 w-3.5" />

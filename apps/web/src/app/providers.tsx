@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import { ApiError } from "@/lib/api";
+import { AutopilotProvider } from "@/lib/autopilot";
 import { LiveProvider } from "@/lib/live";
 
 let browserQueryClient: QueryClient | undefined;
@@ -43,7 +44,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
       <QueryClientProvider client={getQueryClient()}>
         <TooltipPrimitive.Provider>
-          <LiveProvider>{children}</LiveProvider>
+          <LiveProvider><AutopilotProvider>{children}</AutopilotProvider></LiveProvider>
           <ThemedToaster />
         </TooltipPrimitive.Provider>
       </QueryClientProvider>

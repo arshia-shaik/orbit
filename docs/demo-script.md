@@ -3,6 +3,16 @@
 **Before the call:** run `make reset` and `make dev`, then open http://localhost:3000. Keep this
 page on a second screen. If something lags, the Chaos Lab timeline shows exactly which stage it's on.
 
+**Two ways to run it.**
+* **Hands-off (best for screen-sharing, ~25 s):** click **Watch a recovery** on Mission Control. The
+  guided demo makes the same API calls as the buttons, switches pages and narrates each step, then
+  stops at **Human approval**. Say the line under *1:10* while it waits, then click
+  **Approve & execute**. Use the talk track below as voice-over.
+* **Hands-on (best when they want to drive):** follow the steps below manually.
+
+Either way, finish on the **Architecture** page: click *Contract audit gate* and *AI investigator*
+to show where each guarantee lives in the code.
+
 ---
 
 ### 0:00 · Frame it (Mission Control)

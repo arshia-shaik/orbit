@@ -20,6 +20,10 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ✅ Live updates over SSE (resumable, lifetime-capped) with a polling fallback
 - ✅ Isolated remediation validation with row accounting
 
+- ✅ Guided demo ("Watch a recovery"): drives the real API end to end and pauses for human approval
+- ✅ Architecture page: interactive data-plane / control-plane diagram with guarantees and code paths
+- ✅ Mission Control hero: platform verdict + stage-by-stage asset health map
+
 ## P2: advanced
 - ✅ Approved execution, downstream replay, verification, rollback, idempotency, hash pinning
 - ✅ Benchmarks (measured): docs/benchmarks.md
@@ -34,4 +38,5 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - Backend: 73 tests passing (unit, integration, end-to-end over HTTP); ruff clean.
 - Frontend: eslint clean, `tsc --noEmit` clean, `next build` (standalone) succeeds.
 - Browser E2E (`apps/web/e2e/demo-flow.mjs`): Chaos Lab → investigate → validate → approve → execute → RESOLVED, with server state confirmed and no console errors.
+- Browser E2E (`apps/web/e2e/guided-demo.mjs`): one click runs the guided demo; it pauses for approval, then resolves (~26 s), with server state confirmed and no console errors.
 - Benchmarks: 10k / 100k / 1M orders measured. Evaluation: 16/16 detection, 15/15 grounded, 15/15 decisions, 12/12 recoveries.

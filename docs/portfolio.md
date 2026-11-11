@@ -33,8 +33,10 @@ The Next.js console has an interactive React Flow lineage graph. Tested end to e
 
 **Frontend / product**
 - Built a dark-first operations console in **Next.js, TypeScript, Tailwind, TanStack Query, React Flow and Recharts**: KPI dashboard, interactive lineage explorer, incident workbench with cited evidence and before/after validation, and a fault-injection lab. Chart colours were validated for colour-vision deficiency and contrast.
+- Designed a **one-click guided demo** that drives the real API through failure → detection → impact → diagnosis → isolated validation, then **stops for human approval** before executing and verifying a fix (~25 s end to end, covered by a browser E2E test).
 
 ## Talking points for interviews
+* **Why does the guided demo stop?** Because approval is the platform's core safety property. Even a demo can't execute a fix without a human, and the autopilot uses exactly the same endpoints and gates as the buttons.
 * **Why hold the whole batch?** Publishing "the valid 90%" silently changes a day's revenue. Partial publication only happens through an approved remediation that accounts for every row.
 * **When does ORBIT *not* auto-fix?** Non-castable schema drift (legacy IDs), unrecoverable missing data, more than 50% invalid rows, or conflicting duplicate payloads. Knowing when not to automate is the core design principle.
 * **How is the LLM kept safe?** It can only produce text, the text must cite real evidence, and actions come from a deterministic allow-list behind human approval.

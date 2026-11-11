@@ -11,11 +11,12 @@ import {
   AssetHealthMeter, DurationChart, QualityTrendChart, RecordsChart, RunHealthChart, SeverityBars, Sparkline,
 } from "@/components/charts/overview-charts";
 import { IncidentTable } from "@/components/incidents/incident-table";
+import { PlatformHero } from "@/components/overview/platform-hero";
 import {
   ButtonLink, Card, CardHeader, EmptyState, ErrorState, PageHeader, Segmented, Skeleton, Tip,
 } from "@/components/ui/primitives";
 import { api } from "@/lib/api";
-import { ago, bizDate, cn, compact, ms, num, pct } from "@/lib/format";
+import { ago, cn, compact, ms, num, pct } from "@/lib/format";
 import { useLive } from "@/lib/live";
 
 export default function MissionControl() {
@@ -28,13 +29,10 @@ export default function MissionControl() {
       <PageHeader
         eyebrow="Mission Control"
         title="Platform health"
-        description={d ? <>Every figure below is aggregated from persisted pipeline runs, check results and incidents. Business date <span className="text-text-2">{bizDate(d.business_date)}</span> · last cycle {ago(d.last_sync_at)}.</> : "Live reliability posture of the Lumen Commerce data platform."}
+        description="Every figure on this page is aggregated from persisted pipeline runs, check results and incidents — nothing is hard-coded."
         actions={
-          <>
-            <Segmented value={range} onChange={setRange}
-              options={[{ value: "7d", label: "7d" }, { value: "14d", label: "14d" }, { value: "30d", label: "30d" }, { value: "all", label: "All" }]} />
-            <ButtonLink href="/chaos" variant="primary"><FlaskConical className="h-3.5 w-3.5" /> Chaos Lab</ButtonLink>
-          </>
+          <Segmented value={range} onChange={setRange}
+            options={[{ value: "7d", label: "7d" }, { value: "14d", label: "14d" }, { value: "30d", label: "30d" }, { value: "all", label: "All" }]} />
         }
       />
 
@@ -42,6 +40,7 @@ export default function MissionControl() {
         <Card><ErrorState error={q.error} retry={() => q.refetch()} /></Card>
       ) : (
         <div className="space-y-5">
+          <PlatformHero overview={d} />
           <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Key metrics">
             {!d ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[118px] rounded-xl" />) : (
               <>
@@ -55,12 +54,13 @@ export default function MissionControl() {
                   sub={d.kpis.active_incidents ? `${d.kpis.active_by_severity.CRITICAL} critical · ${d.kpis.active_by_severity.HIGH} high` : "nothing open"} href="/incidents" />
                 <Kpi icon={<Gauge />} label="Quality pass rate" value={pct(d.kpis.quality_pass_rate)}
                   sub={`${compact(d.kpis.checks_executed)} checks executed`}
-                  spark={d.timeline.map((t) => t.quality_pass_rate ?? 1)} />
+                  spark={d.timeline.map((t) => t.quality_pass_rate ?? 1)} sparkColor="var(--series-1)" />
                 <Kpi icon={<Timer />} label="Avg detection latency" value={ms(d.kpis.avg_detection_latency_ms)}
                   sub={d.kpis.detection_samples ? `landing → incident · n=${d.kpis.detection_samples}` : "no incidents in range"}
                   hint="Wall-clock time from a batch landing in the sandbox to the incident being persisted." />
                 <Kpi icon={<XCircle />} label="Failed pipeline runs" value={num(d.kpis.failed_runs)}
-                  sub={`of ${num(d.kpis.total_runs)} runs in range`} tone={d.kpis.failed_runs ? "critical" : undefined} href="/pipelines" />
+                  sub={`of ${num(d.kpis.total_runs)} runs in range`} tone={d.kpis.failed_runs ? "critical" : undefined} href="/pipelines"
+                  spark={d.timeline.map((t) => t.runs_failed)} sparkColor="var(--critical)" />
               </>
             )}
           </section>
@@ -123,11 +123,11 @@ export default function MissionControl() {
   );
 }
 
-function Kpi({ icon, label, value, sub, tone, spark, href, hint }: {
-  icon: ReactNode; label: string; value: ReactNode; sub: string; tone?: "critical" | "warning"; spark?: number[]; href?: string; hint?: string;
+function Kpi({ icon, label, value, sub, tone, spark, sparkColor, href, hint }: {
+  icon: ReactNode; label: string; value: ReactNode; sub: string; tone?: "critical" | "warning"; spark?: number[]; sparkColor?: string; href?: string; hint?: string;
 }) {
   const body = (
-    <Card className={cn("relative h-full overflow-hidden p-4 transition-colors", href && "hover:border-border-strong")}>
+    <Card className={cn("relative flex h-full flex-col overflow-hidden p-4 transition-colors", href && "hover:-translate-y-px hover:border-border-strong")}>
       <div className="flex items-center gap-2 text-xs text-muted">
         <span className={cn("[&>svg]:h-3.5 [&>svg]:w-3.5", tone === "critical" ? "text-critical" : tone === "warning" ? "text-warning" : "text-faint")}>{icon}</span>
         {label}
@@ -135,7 +135,7 @@ function Kpi({ icon, label, value, sub, tone, spark, href, hint }: {
       <div className={cn("mt-2.5 text-[26px] font-semibold leading-none tracking-tight tabular",
         tone === "critical" ? "text-critical" : tone === "warning" ? "text-warning" : "text-text")}>{value}</div>
       <div className="mt-2 truncate text-[11px] text-faint">{sub}</div>
-      {spark && <div className="pointer-events-none absolute inset-x-0 bottom-0 opacity-70"><Sparkline values={spark} /></div>}
+      {spark && new Set(spark).size > 1 && <div className="pointer-events-none -mx-4 -mb-4 mt-auto pt-2" aria-hidden><Sparkline values={spark} color={sparkColor} /></div>}
     </Card>
   );
   const wrapped = href ? <Link href={href} className="block h-full">{body}</Link> : body;

@@ -17,18 +17,18 @@ export function RunHealthChart({ data }: { data: TimelinePoint[] }) {
   return (
     <div>
       <Legend className="px-5 pb-2" items={[
-        { label: "Succeeded", color: "var(--good)", value: num(data.reduce((a, d) => a + d.runs_success, 0)) },
+        { label: "Succeeded", color: "color-mix(in oklab, var(--good) 55%, var(--surface))", value: num(data.reduce((a, d) => a + d.runs_success, 0)) },
         { label: "Failed", color: "var(--critical)", value: num(data.reduce((a, d) => a + d.runs_failed, 0)) },
       ]} />
       <ResponsiveContainer width="100%" height={H}>
-        <BarChart data={data} margin={{ top: 4, right: 16, left: -12, bottom: 0 }} barCategoryGap="28%">
+        <BarChart data={data} margin={{ top: 4, right: 16, left: -12, bottom: 0 }} barCategoryGap="34%" maxBarSize={26}>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="business_date" tickFormatter={bizDate} {...AXIS} minTickGap={16} />
           <YAxis allowDecimals={false} {...AXIS} width={44} />
           <Tooltip cursor={{ fill: "var(--surface-3)", opacity: 0.5 }}
             content={<ChartTooltip labelFormatter={(l) => bizDate(String(l))} valueFormatter={(v) => `${v} runs`} />} />
-          <Bar dataKey="runs_success" name="Succeeded" stackId="r" fill="var(--good)" fillOpacity={0.62} stroke="var(--surface)" strokeWidth={1} />
-          <Bar dataKey="runs_failed" name="Failed" stackId="r" fill="var(--critical)" radius={topRadius} stroke="var(--surface)" strokeWidth={1} />
+          <Bar dataKey="runs_success" name="Succeeded" stackId="r" fill="var(--good)" fillOpacity={0.5} stroke="var(--surface)" strokeWidth={2} radius={[0, 0, 0, 0]} />
+          <Bar dataKey="runs_failed" name="Failed" stackId="r" fill="var(--critical)" radius={topRadius} stroke="var(--surface)" strokeWidth={2} />
         </BarChart>
       </ResponsiveContainer>
     </div>

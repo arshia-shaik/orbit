@@ -40,9 +40,15 @@ High → serious, Medium → warning, Low → neutral.
 * A legend whenever there are 2+ series; single-series charts are named by their title.
 * Hover tooltips on every chart, plus direct labels where a chart is a ranked list (severity bars, health meter).
 
+## Signature surfaces
+* **Platform hero (Mission Control).** A one-sentence verdict whose ambient glow follows platform state, plus a *data-flow map*: one tile per lineage asset, grouped by stage (sources → raw → curated → models → marts → BI). Tile colour is the backend-computed health, and each tile has a tooltip naming the asset and its status. Connectors between stages turn amber and animate when risk is flowing through them.
+* **Guided demo dock.** A floating narrator showing an 8-segment progress bar, the step title and what is actually happening. It turns amber and waits at human approval, then shows end-to-end time, detection latency and rows accounted, all read from API responses.
+* **Architecture diagram.** Two lanes (data plane / control plane) with the *held* path (critical, dashed) and the *approved fix* path (good, dashed). Dashes on data-plane edges travel downstream. Selecting a node shows its guarantees and source files.
+
 ## Interaction patterns
 * Server-computed `allowed_actions` drive the incident action bar; buttons never offer refused actions.
 * Every destructive or authorising action (approve, reject, resolve, reset) opens a dialog that records a justification.
 * Skeletons for loading, explicit empty states with a next step, and error states that show the API's error code and how to start the backend.
 * `Ctrl/⌘ K` command palette for pages, incidents and assets; a live activity popover from the audit stream.
-* Respects `prefers-reduced-motion`.
+* Pages fade/rise in on navigation (280 ms); the hero tiles stagger in with a spring.
+* Respects `prefers-reduced-motion`: every animation above collapses to an instant change.

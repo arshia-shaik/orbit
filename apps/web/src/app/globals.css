@@ -128,6 +128,33 @@ body { font-feature-settings: "cv11", "ss01"; }
 .react-flow__minimap { background: var(--surface) !important; border: 1px solid var(--border); border-radius: 10px; }
 .react-flow__edge-path { transition: stroke 160ms ease, opacity 160ms ease; }
 
+
+/* Mission Control hero: faint engineering grid that fades out to the right/bottom */
+.hero-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--text) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--text) 5%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 90% at 15% 0%, black 10%, transparent 75%);
+}
+
+/* stage connector in the flow map: a dashed line whose dashes travel downstream */
+.flow-line {
+  background-image: linear-gradient(90deg, var(--border-strong) 50%, transparent 50%);
+  background-size: 6px 2px;
+  animation: flow 1.2s linear infinite;
+}
+.flow-line-hot { background-image: linear-gradient(90deg, var(--warning) 50%, transparent 50%); }
+@keyframes flow { to { background-position: 6px 0; } }
+
+/* architecture diagram: dashes travel along data-plane edges */
+.arch-flow { stroke-dasharray: 6 5; animation: arch-flow 0.9s linear infinite; }
+@keyframes arch-flow { to { stroke-dashoffset: -11; } }
+
+/* soft page-entry motion; disabled under reduced motion below */
+.page-enter { animation: page-enter 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

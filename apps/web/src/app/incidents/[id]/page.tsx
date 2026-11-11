@@ -71,7 +71,7 @@ export default function IncidentWorkbench() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
-          <Card>
+          <Card id="investigation" className="scroll-mt-4">
             <CardHeader title="AI investigation" icon={<Bot className="h-3.5 w-3.5 text-accent-2" />}
               description="Evidence → deterministic rules → optional local LLM → grounding check" />
             <div className="border-t border-border px-5 py-4">
@@ -82,7 +82,7 @@ export default function IncidentWorkbench() {
             </div>
           </Card>
 
-          <Card>
+          <Card id="remediation" className="scroll-mt-4">
             <CardHeader title="Remediation" icon={<Wrench className="h-3.5 w-3.5 text-accent" />}
               description="Allow-listed templates · isolated validation · human approval · verified execution" />
             <div className="border-t border-border px-5 py-4">

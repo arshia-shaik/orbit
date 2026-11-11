@@ -32,12 +32,18 @@ The demo is one continuous loop, and **every step runs on real backend code**:
 There is no fake state. A button that says "Validate" runs validation, and the dashboard numbers are
 SQL aggregates over saved runs, check results and incidents.
 
+**Guided demo.** Click **Watch a recovery** on Mission Control and ORBIT drives that whole loop
+itself through the real API: it switches pages and narrates each step, then **stops and waits for
+you to approve** the fix, because nothing executes without a human. The full run takes about 25 seconds.
+
 | | |
 |---|---|
 | ![Lineage](docs/screenshots/lineage.png) | ![Incident workbench](docs/screenshots/incident-workbench.png) |
 | **Lineage Explorer**: a failure in `orders_raw` propagates as risk down to `executive_dashboard`; the inventory branch stays healthy. | **Incident workbench**: lifecycle, cited evidence, before/after validation, row accounting, audit trail. |
 | ![Chaos Lab](docs/screenshots/chaos-lab.png) | ![AI Investigator](docs/screenshots/ai-investigator.png) |
 | **Chaos Lab**: six seeded scenarios × three intensities, with live progress from the audit stream. | **AI Investigator**: labelled *rules-based* when no LLM is available. Provenance is never faked. |
+| ![Guided demo](docs/screenshots/guided-demo.png) | ![Architecture](docs/screenshots/architecture.png) |
+| **Guided demo**: real API calls with live narration; it pauses for human approval before anything executes. | **Architecture page**: an interactive system diagram; each component lists its guarantees and source files. |
 
 ---
 
@@ -91,7 +97,10 @@ ORBIT detects it automatically. Diagnoses that pass validation are then labelled
 
 See [docs/demo-script.md](docs/demo-script.md) for the full talk track. In short:
 
-1. **Mission Control.** Real KPIs from 14 replayed days; zero incidents.
+**Short on time?** Click **Watch a recovery** on Mission Control: the guided demo runs steps 2–6 for
+you against the live API and pauses for your approval.
+
+1. **Mission Control.** Real KPIs from 14 replayed days, zero incidents, and a stage-by-stage health map of all 23 assets.
 2. **Chaos Lab → Duplicate orders → Run.** Watch the stages tick through. Incident detected in under a second.
 3. **Lineage.** Click *Trace failure* to see the blast radius, with hop distances, ending at `executive_dashboard`.
 4. **Incident → Investigate.** A cited diagnosis; click `EV-01` to jump to that evidence.
@@ -181,7 +190,7 @@ evidence ─► deterministic rules ─► delimited context ─► Ollama (JSON
 ```bash
 make test       # 73 backend tests: unit, integration, end-to-end over HTTP
 make lint       # ruff + eslint;  make typecheck → tsc
-make e2e        # browser test: Chaos Lab → investigate → validate → approve → execute → RESOLVED
+make e2e        # browser tests: the manual UI flow, plus the guided demo; both assert RESOLVED server-side
 make eval       # investigator evaluation on 16 labelled cases → docs/evaluation.md
 ```
 
