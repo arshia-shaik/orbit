@@ -1,0 +1,20 @@
+name: orders
+version: 3
+owner: commerce-data@orbit.example
+description: Daily order batches delivered by the storefront export job (one batch per business date).
+cadence: daily             # exactly one batch per business date is expected
+freshness:
+  max_lag_days: 0          # the batch for the current business date must have arrived
+primary_key: order_id
+columns:
+  - {name: order_id,        type: BIGINT,    nullable: false}
+  - {name: customer_id,     type: BIGINT,    nullable: false}
+  - {name: product_id,      type: BIGINT,    nullable: false}
+  - {name: order_timestamp, type: TIMESTAMP, nullable: false}
+  - {name: quantity,        type: BIGINT,    nullable: false, min: 1}
+  - {name: total_amount,    type: DOUBLE,    nullable: false, min: 0}
+  - {name: order_status,    type: VARCHAR,   nullable: false,
+     accepted_values: [placed, shipped, delivered, cancelled]}
+foreign_keys:
+  - {column: customer_id, references: customers.customer_id, severity: blocking}
+  - {column: product_id,  references: products.product_id,  severity: blocking}

@@ -1,0 +1,15 @@
+# Data contract: customers (snapshot source)
+name: customers
+version: 1
+owner: growth-data@orbit.example
+description: Customer master records exported nightly from the storefront OLTP database.
+cadence: snapshot          # single snapshot batch, no daily freshness SLA
+primary_key: customer_id
+columns:
+  - {name: customer_id,      type: BIGINT,  nullable: false}
+  - {name: email,            type: VARCHAR, nullable: false}
+  - {name: region,           type: VARCHAR, nullable: true, max_null_rate: 0.05,
+     accepted_values: [NA, EMEA, APAC, LATAM]}
+  - {name: signup_date,      type: DATE,    nullable: false}
+  - {name: customer_segment, type: VARCHAR, nullable: false,
+     accepted_values: [consumer, smb, enterprise]}

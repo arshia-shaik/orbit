@@ -1,0 +1,12 @@
+name: inventory
+version: 1
+owner: supply-data@orbit.example
+description: Warehouse stock levels per product.
+cadence: snapshot
+primary_key: product_id
+columns:
+  - {name: product_id,         type: BIGINT,    nullable: false}
+  - {name: available_quantity, type: BIGINT,    nullable: false, min: 0}
+  - {name: updated_at,         type: TIMESTAMP, nullable: false}
+foreign_keys:
+  - {column: product_id, references: products.product_id, severity: blocking}

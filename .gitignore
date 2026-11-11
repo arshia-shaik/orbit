@@ -1,0 +1,28 @@
+# data (generated deterministically; see `make seed`)
+data/
+!data/README.md
+*.db
+*.db-*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# env / editor
+.env
+.env.local
+.DS_Store
+.vscode/
+.idea/

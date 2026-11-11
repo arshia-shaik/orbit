@@ -1,0 +1,10 @@
+name: products
+version: 1
+owner: catalog-data@orbit.example
+description: Product catalogue with list prices.
+cadence: snapshot
+primary_key: product_id
+columns:
+  - {name: product_id, type: BIGINT,  nullable: false}
+  - {name: category,   type: VARCHAR, nullable: false}
+  - {name: price,      type: DOUBLE,  nullable: false, min: 0}

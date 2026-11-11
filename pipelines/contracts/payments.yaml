@@ -1,0 +1,19 @@
+name: payments
+version: 2
+owner: finance-data@orbit.example
+description: Daily payment settlement batches from the payment processor.
+cadence: daily
+freshness:
+  max_lag_days: 0
+primary_key: payment_id
+columns:
+  - {name: payment_id,        type: BIGINT,    nullable: false}
+  - {name: order_id,          type: BIGINT,    nullable: false}
+  - {name: payment_timestamp, type: TIMESTAMP, nullable: false}
+  - {name: amount,            type: DOUBLE,    nullable: false, min: 0}
+  - {name: payment_status,    type: VARCHAR,   nullable: false,
+     accepted_values: [captured, failed, refunded]}
+foreign_keys:
+  # Payments can legitimately settle before the matching order batch is published
+  # (late-arriving facts), so an orphan here is a warning rather than a blocker.
+  - {column: order_id, references: orders.order_id, severity: warn}
