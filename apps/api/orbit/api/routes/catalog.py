@@ -7,7 +7,7 @@ from collections import defaultdict
 
 import pyarrow.parquet as pq
 from fastapi import APIRouter, Depends, Path, Query
-from sqlalchemy import func, select
+from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
 from orbit.api.deps import ID_PATTERN, Paging, not_found, paging
@@ -49,7 +49,7 @@ router = APIRouter(prefix="/api", tags=["catalog"])
 
 
 def _pass_rates(session: Session) -> dict[str, float]:
-    rows = session.execute(select(QualityResult.asset_id, func.count(), func.sum(QualityResult.passed))
+    rows = session.execute(select(QualityResult.asset_id, func.count(), func.sum(cast(QualityResult.passed, Integer)))
                            .group_by(QualityResult.asset_id)).all()
     return {a: (p or 0) / n for a, n, p in rows if n}
 
@@ -168,7 +168,7 @@ def traverse(asset_id: str = Path(pattern=ID_PATTERN), session: Session = Depend
 
 
 def _pipeline_out(session: Session, p: Pipeline, latest: dict[str, PipelineRun]) -> PipelineOut:
-    stats = session.execute(select(func.count(), func.sum(PipelineRun.status == RunStatus.SUCCESS),
+    stats = session.execute(select(func.count(), func.sum(cast(PipelineRun.status == RunStatus.SUCCESS, Integer)),
                                    func.avg(PipelineRun.duration_ms), func.sum(PipelineRun.input_rows))
                             .where(PipelineRun.pipeline_id == p.id)).one()
     recent = session.scalars(select(PipelineRun.status).where(PipelineRun.pipeline_id == p.id)

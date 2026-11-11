@@ -33,6 +33,7 @@ from orbit.services.simulator import SCENARIOS, SimulationError, start_simulatio
 from orbit.services.workspace import verify_baseline
 
 router = APIRouter(prefix="/api", tags=["platform"])
+STREAM_LIFETIME_S = 45.0
 
 
 @router.get("/health", summary="Liveness + dependency status")
@@ -128,10 +129,14 @@ async def events(request: Request, after: int | None = Query(None, ge=0)):
             return (rows[-1].id if rows else cur), out
 
     async def stream() -> AsyncIterator[str]:
+        # Streams are capped at STREAM_LIFETIME_S: EventSource reconnects automatically and resumes
+        # from Last-Event-ID, so nothing is lost — and no connection can pin a worker forever
+        # (which would otherwise block graceful shutdown / reload).
         nonlocal cursor
-        yield "retry: 3000\n\n"
+        yield "retry: 1500\n\n"
         idle = 0
-        while True:
+        deadline = asyncio.get_running_loop().time() + STREAM_LIFETIME_S
+        while asyncio.get_running_loop().time() < deadline:
             if await request.is_disconnected():
                 break
             cursor, batch = await asyncio.to_thread(fetch, cursor)

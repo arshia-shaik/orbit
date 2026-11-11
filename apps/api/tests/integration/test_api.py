@@ -94,3 +94,11 @@ def test_openapi_documents_all_required_endpoints(client):
               "/api/remediations/{plan_id}/approve", "/api/remediations/{plan_id}/execute", "/api/demo/reset",
               "/api/events"]:
         assert p in paths, p
+
+
+def test_aggregate_rates_are_fractions_not_booleans(client):
+    """Regression: SUM over a boolean column must not be coerced back to bool by the ORM."""
+    a = client.get("/api/assets/orders_raw").json()["asset"]
+    assert a["quality_pass_rate"] == 1.0
+    p = next(x for x in client.get("/api/pipelines").json() if x["id"] == "ingest_orders")
+    assert p["success_rate"] == 1.0 and p["total_runs"] == 4

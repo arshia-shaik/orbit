@@ -84,7 +84,7 @@ class OllamaClient:
 
     def available(self) -> tuple[bool, str]:
         try:
-            with self._client(2.0) as c:
+            with self._client(0.75) as c:
                 r = c.get("/api/tags")
                 r.raise_for_status()
                 names = {m.get("name") for m in r.json().get("models", [])}

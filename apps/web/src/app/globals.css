@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ design tokens
+   Dark-first. Chart colours are validated (CVD + contrast) against --surface in each
+   mode — see docs/design-system.md. Status colours are fixed and always paired with
+   an icon + label; they are never used as series colours. */
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --surface-3: #eef2f7;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text: #0b1220;
+  --text-2: #3d4b60;
+  --muted: #66768d;
+  --faint: #93a1b5;
+  --accent: #0e9f91;
+  --accent-2: #3e63dd;
+  --accent-soft: rgba(14, 159, 145, 0.1);
+  --grid: #e8ecf2;
+  --axis: #c6cfdb;
+
+  --series-1: #2a78d6;
+  --series-2: #0f8f7f;
+  --series-3: #7c4fd6;
+
+  --good: #0b8a0b;
+  --warning: #b97a00;
+  --serious: #d4622f;
+  --critical: #d03b3b;
+  --neutral: #66768d;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -8px rgba(15, 23, 42, 0.08);
+}
+
+.dark {
+  --bg: #080d18;
+  --surface: #0f1729;
+  --surface-2: #131d31;
+  --surface-3: #172235;
+  --border: rgba(148, 163, 184, 0.1);
+  --border-strong: rgba(148, 163, 184, 0.2);
+  --text: #f4f7fc;
+  --text-2: #c4cfdd;
+  --muted: #93a4ba;
+  --faint: #5f708a;
+  --accent: #36d6c6;
+  --accent-2: #6c8eff;
+  --accent-soft: rgba(54, 214, 198, 0.1);
+  --grid: #1b263b;
+  --axis: #2a3852;
+
+  --series-1: #5a7bf0;
+  --series-2: #14a090;
+  --series-3: #a764e6;
+
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --neutral: #7d8da5;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --color-neutral: var(--neutral);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: var(--shadow);
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 45%, transparent); }
+  70% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+html, body { background: var(--bg); color: var(--text); }
+body { font-feature-settings: "cv11", "ss01"; }
+::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* subtle scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+/* dotted canvas background for the lineage explorer */
+.canvas-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--text) 9%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* React Flow theming (v12 reads these variables) */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-3);
+  --xy-controls-button-color: var(--text-2);
+  --xy-controls-button-color-hover: var(--text);
+  --xy-controls-button-border-color: var(--border);
+  --xy-minimap-background-color: var(--surface);
+}
+.react-flow__attribution { display: none; }
+.react-flow__controls { box-shadow: var(--shadow); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.react-flow .react-flow__controls-button { background: var(--surface) !important; border-bottom: 1px solid var(--border) !important; color: var(--text-2) !important; fill: var(--text-2) !important; }
+.react-flow .react-flow__controls-button svg { fill: var(--text-2) !important; }
+.react-flow .react-flow__controls-button:hover { background: var(--surface-3) !important; }
+.react-flow__minimap { background: var(--surface) !important; border: 1px solid var(--border); border-radius: 10px; }
+.react-flow__edge-path { transition: stroke 160ms ease, opacity 160ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
