@@ -1,29 +1,37 @@
 # Build progress
 
-Resumable checklist. ✅ = implemented **and** verified by running it.
+A resumable checklist. ✅ means implemented **and** verified by running it. ⬜ means not done.
 
-## P0
-- ✅ Deterministic generator (seeded; 10k orders / 14 days default; scalable profile)
-- ✅ Data contracts (YAML) → generated quality checks
-- ✅ Write-audit-publish ingestion (raw → audit → clean), idempotent ledger, atomic writes
-- ✅ DuckDB SQL transformations (4 models) + row-count checks
-- ✅ Run metadata, structured run logs, retries as separate runs
-- ✅ Incident detection, fingerprint dedupe, severity classification, evidence capture
-- ✅ Lineage graph + impact propagation (FAILED / POTENTIALLY_IMPACTED / HEALTHY / UNKNOWN)
-- ✅ REST API (FastAPI, Pydantic, error envelope, pagination, OpenAPI, read-only mode)
-- ✅ Alembic migrations
-- ✅ Frontend: shell, Mission Control, lineage, incidents, pipelines, chaos lab, investigator, settings
+## P0: must work
+- ✅ Deterministic generator (seeded; 10k orders / 14 days by default; scales to 1M+)
+- ✅ YAML data contracts → generated quality checks
+- ✅ Write-audit-publish ingestion, idempotent ledger, atomic writes, immutable raw layer
+- ✅ DuckDB SQL transformations (4 models) with row-count checks
+- ✅ Run metadata, structured run logs, retries recorded as separate runs
+- ✅ Incident detection, fingerprint dedupe, explainable severity, evidence capture
+- ✅ Lineage graph + impact propagation (failed / potentially impacted / healthy / unknown)
+- ✅ REST API: 27 endpoints, error envelope, pagination, OpenAPI, read-only mode
+- ✅ Alembic migrations (2 revisions)
+- ✅ Console: Mission Control, Pipelines (+ run detail), Lineage, Incidents (+ workbench), AI Investigator, Chaos Lab, Settings
 
-## P1
-- ✅ AI investigator: evidence → rules → optional Ollama (structured output) → grounding check → honest labelling
-- ✅ All five chaos scenarios (+ healthy control), 3 intensities, seeded
-- ✅ SSE live updates
-- ✅ Safe remediation validation in isolation
+## P1: differentiation
+- ✅ Investigator: evidence → rules → optional Ollama (structured output) → grounding → honest labelling
+- ✅ Five fault scenarios + healthy control, three intensities each, seeded
+- ✅ Live updates over SSE (resumable, lifetime-capped) with a polling fallback
+- ✅ Isolated remediation validation with row accounting
 
-## P2
-- ✅ Approved execution, downstream replay, verification, rollback, idempotency
-- ✅ Benchmarks (measured; see docs/benchmarks.md)
-- ⬜ Public showcase deployment (documented plan; read-only mode implemented)
+## P2: advanced
+- ✅ Approved execution, downstream replay, verification, rollback, idempotency, hash pinning
+- ✅ Benchmarks (measured): docs/benchmarks.md
+- ✅ Investigator evaluation (16 labelled cases + prompt-injection probe): docs/evaluation.md
+- ✅ Read-only showcase mode (API 403s + UI banner)
+- ⬜ Public hosting of the showcase (plan in docs/deployment.md)
+- ⬜ Docker images built locally: Docker Desktop was not running during development. The compose file validates, the entrypoint and standalone build were verified outside containers, and CI builds the images.
+- ⬜ LLM path against a real pulled model (tested against a mocked Ollama; no model on the dev machine)
+- ⬜ Statistical volume-anomaly detection (stretch)
 
-## Verification log
-- Backend: 71 tests passing (unit, integration, end-to-end); ruff clean.
+## Verification log (latest)
+- Backend: 73 tests passing (unit, integration, end-to-end over HTTP); ruff clean.
+- Frontend: eslint clean, `tsc --noEmit` clean, `next build` (standalone) succeeds.
+- Browser E2E (`apps/web/e2e/demo-flow.mjs`): Chaos Lab → investigate → validate → approve → execute → RESOLVED, with server state confirmed and no console errors.
+- Benchmarks: 10k / 100k / 1M orders measured. Evaluation: 16/16 detection, 15/15 grounded, 15/15 decisions, 12/12 recoveries.

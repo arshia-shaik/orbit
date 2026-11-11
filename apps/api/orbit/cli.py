@@ -4,6 +4,7 @@ Commands
     migrate      apply Alembic migrations
     seed         generate the deterministic baseline dataset (idempotent)
     reset        migrate + seed + restore sandbox + replay healthy history
+    ensure       migrate, and reset only if the sandbox has never been initialised (container entrypoint)
     simulate     run a Chaos Lab scenario synchronously, e.g. ``simulate duplicate_orders medium``
 """
 
@@ -37,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("migrate")
     sub.add_parser("seed")
     sub.add_parser("reset")
+    sub.add_parser("ensure")
     sim = sub.add_parser("simulate")
     sim.add_argument("scenario")
     sim.add_argument("intensity", nargs="?", default="medium")
@@ -55,6 +57,15 @@ def main(argv: list[str] | None = None) -> int:
         migrate()
         with session_scope() as s:
             print(json.dumps(reset_and_bootstrap(s, actor="user:cli"), indent=2))
+    elif args.cmd == "ensure":
+        migrate()
+        from orbit.services.orchestrator import workspace_state
+
+        with session_scope() as s:
+            if workspace_state(s) is None:
+                print(json.dumps(reset_and_bootstrap(s, actor="system:bootstrap"), indent=2))
+            else:
+                print("sandbox already initialised; nothing to do")
     elif args.cmd == "simulate":
         from orbit.services.simulator import start_simulation
 

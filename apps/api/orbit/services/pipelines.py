@@ -298,7 +298,11 @@ def _refresh_asset_stats(session: Session, ws: Workspace, c: Contract) -> None:
 def _freshness(session: Session, c: Contract, pid: str, as_of: date, runs: list[PipelineRun],
                trigger: RunTrigger, simulation_id: str | None, profile: Profile) -> list[PipelineRun]:
     batches = session.scalars(select(IngestedBatch).where(IngestedBatch.source == c.name)).all()
+    from orbit.models import FreshnessWaiver
+
     arrived = {b.business_date for b in batches if b.business_date}
+    # human-acknowledged gaps (see FreshnessWaiver) are expected, not missing
+    arrived |= set(session.scalars(select(FreshnessWaiver.business_date).where(FreshnessWaiver.source == c.name)))
     last_ok = max((b for b in batches if b.status != BatchStatus.HELD), key=lambda b: b.business_date or date.min,
                   default=None)
     last = {"batch_id": last_ok.batch_id, "business_date": last_ok.business_date.isoformat(),

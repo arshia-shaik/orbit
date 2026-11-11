@@ -1,0 +1,33 @@
+# Mode A — full local stack.  `docker compose up --build`  →  http://localhost:3000
+# Ollama is optional: run it on the host (default) or enable the bundled one with
+# `docker compose --profile llm up` and set ORBIT_OLLAMA_URL=http://ollama:11434.
+services:
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      ORBIT_OLLAMA_URL: ${ORBIT_OLLAMA_URL:-http://host.docker.internal:11434}
+      ORBIT_OLLAMA_MODEL: ${ORBIT_OLLAMA_MODEL:-llama3.1:8b}
+      ORBIT_CORS_ORIGINS: ${ORBIT_CORS_ORIGINS:-http://localhost:3000}
+      ORBIT_READ_ONLY: ${ORBIT_READ_ONLY:-false}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["orbit-data:/data"]
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:8000}" }
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+
+volumes:
+  orbit-data:
+  ollama:

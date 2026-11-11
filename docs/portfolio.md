@@ -1,0 +1,50 @@
+# Portfolio & resume material
+
+Everything below is true of this repository and can be demonstrated live. Numbers come from
+[benchmarks.md](benchmarks.md) and [evaluation.md](evaluation.md), measured on a 16-core laptop.
+Re-run `make bench` and `make eval` before quoting them on different hardware.
+
+## One-line description
+**ORBIT**: an AI-assisted data reliability platform that detects data-quality failures with
+contract-driven checks, traces their downstream impact through lineage, explains them with
+evidence-grounded diagnoses, and recovers through validated, human-approved remediation.
+
+## Short description (portfolio card, ~60 words)
+A full-stack data observability prototype built from scratch. Python and FastAPI run a sandboxed
+e-commerce platform on DuckDB and Parquet, with write-audit-publish ingestion, YAML data contracts,
+lineage-based impact analysis, an incident state machine, an optional local LLM investigator with
+grounding checks, and a remediation engine with isolation, approval, verification and rollback.
+The Next.js console has an interactive React Flow lineage graph. Tested end to end.
+
+## Resume bullets (pick 3–4)
+
+**Data engineering**
+- Built a write-audit-publish ingestion pipeline on **DuckDB + Parquet**. **13 contract checks per batch** are generated from YAML data contracts (schema, uniqueness against published data, not-null, accepted values, ranges, foreign keys, freshness) and audit **1M rows in ~0.7 s** on a laptop.
+- Designed idempotent, atomic batch processing (a SHA-256 ingestion ledger, temp-file + rename writes, an immutable raw layer) so failing batches are held instead of published, with **no silent data loss** enforced by row-level accounting.
+- Implemented lineage-based impact propagation over a 23-asset dependency graph, distinguishing *directly failed* from *potentially impacted* assets with shortest-path explanations.
+
+**AI engineering**
+- Built an evidence-grounded incident investigator: deterministic diagnostic rules plus an optional **local LLM (Ollama)** with JSON-schema-constrained output. Responses citing non-existent evidence or assets are rejected, and untrusted dataset text is delimited and sanitised. A prompt-injection probe is part of the evaluation.
+- Created a labelled evaluation harness (16 failure cases) measuring category accuracy, citation grounding, safety decisions and verified recovery. It surfaced an alert-fatigue defect (lost days re-alerting forever), which I fixed with audited freshness waivers.
+
+**Backend / platform**
+- Designed a **server-enforced incident lifecycle** (10 states) and a remediation engine with isolated validation, human approval, hash-pinned inputs, database-enforced idempotency, post-execution verification and automatic rollback.
+- Shipped a FastAPI service (27 endpoints, Pydantic models, a consistent error envelope, pagination, SSE live updates, read-only showcase mode) over a 17-table **SQLAlchemy/Alembic** schema, covered by **73 automated tests** including a 12-step end-to-end recovery test, plus a browser test of the full UI flow.
+
+**Frontend / product**
+- Built a dark-first operations console in **Next.js, TypeScript, Tailwind, TanStack Query, React Flow and Recharts**: KPI dashboard, interactive lineage explorer, incident workbench with cited evidence and before/after validation, and a fault-injection lab. Chart colours were validated for colour-vision deficiency and contrast.
+
+## Talking points for interviews
+* **Why hold the whole batch?** Publishing "the valid 90%" silently changes a day's revenue. Partial publication only happens through an approved remediation that accounts for every row.
+* **When does ORBIT *not* auto-fix?** Non-castable schema drift (legacy IDs), unrecoverable missing data, more than 50% invalid rows, or conflicting duplicate payloads. Knowing when not to automate is the core design principle.
+* **How is the LLM kept safe?** It can only produce text, the text must cite real evidence, and actions come from a deterministic allow-list behind human approval.
+* **What would change for production?** Object storage, Postgres, workers behind a queue, an orchestrator adapter (Airflow/Dagster/OpenLineage), and SSO-backed approvals. See [deployment.md](deployment.md#scaling-path).
+
+## Verified technology list
+Python 3.12+/3.13 · FastAPI · Pydantic v2 · SQLAlchemy 2 · Alembic · SQLite (WAL) · DuckDB · PyArrow ·
+Parquet (zstd) · NumPy · Faker · httpx · Ollama HTTP API (optional) · pytest · ruff · Next.js 16 (App Router) ·
+React 19 · TypeScript · Tailwind CSS v4 · TanStack Query · React Flow (@xyflow/react) · Recharts · Radix UI ·
+cmdk · Motion · Server-Sent Events · Docker / Docker Compose · GitHub Actions · puppeteer-core (browser E2E).
+
+Not used (deliberately, see [engineering-decisions.md](engineering-decisions.md)): Kafka, Spark,
+Airflow, Kubernetes, dbt, Pandera.

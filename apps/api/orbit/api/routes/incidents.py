@@ -45,7 +45,7 @@ from orbit.models import (
     RemediationPlan,
 )
 from orbit.services import remediation as rem
-from orbit.services.incidents import InvalidTransition, transition
+from orbit.services.incidents import InvalidTransition, resolve_manually
 from orbit.services.investigator.service import INVESTIGABLE, investigate
 from orbit.services.lineage import OPEN_STATUSES
 
@@ -156,15 +156,16 @@ def investigate_incident(incident_id: str = Path(pattern=ID_PATTERN), body: Inve
 
 @router.post("/incidents/{incident_id}/resolve", response_model=IncidentOut, dependencies=[Depends(require_writable)],
              summary="Close an incident under MANUAL_REVIEW with a human resolution note")
-def resolve_manually(body: ResolveRequest, incident_id: str = Path(pattern=ID_PATTERN), who: str = Depends(actor),
+def resolve_incident(body: ResolveRequest, incident_id: str = Path(pattern=ID_PATTERN), who: str = Depends(actor),
                      session: Session = Depends(get_session)):
     inc = session.get(Incident, incident_id)
     if inc is None:
         raise not_found("incident", incident_id)
-    if inc.status != IncidentStatus.MANUAL_REVIEW:
-        raise ApiError(409, "invalid_transition", f"only MANUAL_REVIEW incidents can be resolved manually (is {inc.status})")
-    inc.resolution_note = f"Manually resolved by {who}: {body.note}"
-    transition(session, inc, IncidentStatus.RESOLVED, who, inc.resolution_note)
+    try:
+        resolve_manually(session, inc, who, body.note)
+    except InvalidTransition as exc:
+        raise ApiError(409, "invalid_transition", f"only MANUAL_REVIEW incidents can be resolved manually (is {inc.status})",
+                       {"current": exc.current, "target": exc.target}) from exc
     session.commit()
     return _inc_out(inc)
 

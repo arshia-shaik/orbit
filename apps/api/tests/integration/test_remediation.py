@@ -203,3 +203,20 @@ def test_unavailable_llm_falls_back_to_rules(session):
                          client=OllamaClient("http://ollama.test", "m", 1, transport=httpx.MockTransport(down)))
     assert inv.engine == "rules" and "unreachable" in inv.fallback_reason
     assert inv.result["supporting_evidence"]
+
+
+def test_manually_waived_gap_stops_freshness_realerts(session):
+    """Regression (found by the evaluation harness): an unrecoverable missing day, once a human
+    resolves it, must not re-open a MISSING_BATCH incident on every later cycle."""
+    from orbit.models import FreshnessWaiver
+    from orbit.services.incidents import resolve_manually
+
+    inc = _incident(session, "missing_batch", "high")
+    _, plan = investigate(session, inc.id, "user:test")
+    assert plan is None
+    session.expire_all()
+    resolve_manually(session, session.get(Incident, inc.id), "user:owner", "Upstream confirmed the day is lost")
+    session.commit()
+    assert session.scalar(select(func.count(FreshnessWaiver.id))) == 1
+    result = simulate(session, "healthy")
+    assert result["incident_ids"] == []  # without the waiver this re-raised MISSING_BATCH

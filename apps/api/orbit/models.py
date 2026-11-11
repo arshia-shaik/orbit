@@ -484,6 +484,25 @@ class SimulationRun(Base):
     error_message: Mapped[str | None] = mapped_column(Text)
 
 
+class FreshnessWaiver(Base):
+    """A human-acknowledged gap: a business date that will never arrive (e.g. lost upstream).
+
+    Created only by manually resolving a MISSING_BATCH incident, so freshness monitoring stops
+    re-alerting on a gap someone has already accepted — with an audit trail of who and why.
+    """
+
+    __tablename__ = "freshness_waivers"
+    __table_args__ = (UniqueConstraint("source", "business_date", name="uq_waiver_source_date"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source: Mapped[str] = mapped_column(String(64), index=True)
+    business_date: Mapped[date] = mapped_column(Date)
+    incident_id: Mapped[str] = mapped_column(ForeignKey("incidents.id"))
+    waived_by: Mapped[str] = mapped_column(String(64))
+    reason: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
 class WorkspaceState(Base):
     """Single-row state of the sandbox workspace (logical business clock)."""
 

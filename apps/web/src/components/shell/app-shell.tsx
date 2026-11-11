@@ -52,11 +52,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onSearch={() => setPaletteOpen(true)} onMenu={() => setMobileNav(true)} />
+        <ReadOnlyBanner />
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1480px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+    </div>
+  );
+}
+
+/** Mode B (public showcase): make it unmistakable that the data is recorded, not live. */
+function ReadOnlyBanner() {
+  const { data } = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 10_000 });
+  if (!data?.read_only) return null;
+  return (
+    <div role="status" className="border-b border-warning/30 bg-warning/10 px-4 py-1.5 text-center text-xs text-warning sm:px-6">
+      Read-only showcase — you are viewing <b>recorded</b> data from a local ORBIT run. Pipelines are not executing live and actions are disabled.
     </div>
   );
 }

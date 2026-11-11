@@ -68,6 +68,36 @@ def transition(session: Session, inc: Incident, target: IncidentStatus, actor: s
                  payload={"from": previous, "to": target, **(payload or {})})
 
 
+def resolve_manually(session: Session, inc: Incident, actor: str, note: str) -> None:
+    """Close a MANUAL_REVIEW incident with a human note.
+
+    For a missing batch the gap is recorded as an explicit freshness waiver; held data for
+    other categories simply stays held (nothing is published by a manual resolution).
+    """
+    from orbit.models import FreshnessWaiver
+
+    if inc.status != IncidentStatus.MANUAL_REVIEW:
+        raise InvalidTransition(inc.id, inc.status, IncidentStatus.RESOLVED)
+    inc.resolution_note = f"Manually resolved by {actor}: {note}"
+    if inc.category == IncidentCategory.MISSING_BATCH:
+        from datetime import date as _date
+
+        source = inc.asset_id.removesuffix("_raw")
+        dates: set[str] = set()
+        for ev in inc.evidence:
+            dates |= set(ev.payload.get("missing_business_dates") or [])
+        for d in sorted(dates):
+            exists = session.scalar(select(FreshnessWaiver).where(FreshnessWaiver.source == source,
+                                                                  FreshnessWaiver.business_date == _date.fromisoformat(d)))
+            if exists is None:
+                session.add(FreshnessWaiver(source=source, business_date=_date.fromisoformat(d), incident_id=inc.id,
+                                            waived_by=actor, reason=note))
+        if dates:
+            audit.record(session, actor=actor, action="freshness.waived", entity_type="incident", entity_id=inc.id,
+                         incident_id=inc.id, message=f"Gap acknowledged for {source}: {', '.join(sorted(dates))}")
+    transition(session, inc, IncidentStatus.RESOLVED, actor, inc.resolution_note)
+
+
 # --------------------------------------------------------------------------- classification
 CATEGORY_BY_CHECK = {
     CheckType.SCHEMA: IncidentCategory.SCHEMA_DRIFT,
