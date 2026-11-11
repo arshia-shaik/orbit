@@ -28,8 +28,11 @@ Categorical slots (order matters), checked with a CVD and contrast validator aga
 The brand tones (`#36D6C6`, `#6C8EFF`) were **too light** for the dark chart band and failed
 validation, so the chart steps are darker versions of the same hues. Brand tones are kept for UI chrome.
 
-**Status colours** (good `#0CA30C`, warning `#FAB219`, serious `#EC835A`, critical `#D03B3B`) are
-reserved for state. They are never series colours and always carry an **icon + label**
+**Status colours** (dark: good `#22B892`, warning `#FAB219`, serious `#EC835A`, critical `#D03B3B`;
+light: good `#0F8A6C`) are reserved for state. Good was moved from pure green (`#0CA30C`) to a bluish green
+because the validator measured pure green at ΔE 4.1 from critical for deuteranopes; `#22B892` clears ≥ 9.4
+against every other status colour. Warning ↔ serious remain close (ΔE 13.6 normal vision), which is
+why every status colour ships with an icon and a label. They are never series colours and always carry an **icon + label**
 (`SeverityBadge`, `HealthBadge`, the severity bars). Severity → status mapping: Critical → critical,
 High → serious, Medium → warning, Low → neutral.
 
@@ -40,8 +43,15 @@ High → serious, Medium → warning, Low → neutral.
 * A legend whenever there are 2+ series; single-series charts are named by their title.
 * Hover tooltips on every chart, plus direct labels where a chart is a ranked list (severity bars, health meter).
 
+## Visual language: "orbit"
+* **Depth, not decoration.** Three soft aurora light sources sit behind a near-black canvas (`--bg #04060d`). Cards are *glass*: a translucent fill, an 18 px backdrop blur and a 1 px gradient edge that catches light from the top-left (`.glass::before`). A cursor spotlight (`.glass::after`) is driven by a single global `pointermove` listener that sets `--mx/--my`, so no card re-renders.
+* **Type.** Space Grotesk for display (page titles, hero verdicts and KPI numbers, with -0.02em tracking); Geist for UI text; Geist Mono for identifiers. Page titles use a subtle top-to-bottom ink gradient.
+* **Glow means state.** Only things with status glow: a failed lineage node, the current lifecycle step, a KPI chip in a bad state. Decorative glow uses the brand accent, never a status colour.
+* **Motion.** KPI numbers count up from their previous value, and the hero verdict re-animates when the incident count changes. Under `prefers-reduced-motion`, infinite animations (orbits, particles, flowing dashes) are switched off entirely, not just shortened.
+
 ## Signature surfaces
-* **Platform hero (Mission Control).** A one-sentence verdict whose ambient glow follows platform state, plus a *data-flow map*: one tile per lineage asset, grouped by stage (sources → raw → curated → models → marts → BI). Tile colour is the backend-computed health, and each tile has a tooltip naming the asset and its status. Connectors between stages turn amber and animate when risk is flowing through them.
+* **Orbit map (Mission Control hero).** Every lineage asset is a satellite on the ring of its layer: sources on the outside, BI dashboards closest to the core. Its colour is the backend-computed health. Failed assets pulse, at-risk assets glow amber, and particles stream inward along the spokes as data does. The core ring shows the healthy-asset ratio. Hovering pauses the orbit and shows the asset and its status in the core; clicking opens it in the Lineage Explorer. A per-layer ledger beside it repeats every state with an icon and a label, so the map is never the only carrier of status.
+* **Lifecycle stepper.** One icon per state. A gradient progress rail fills to the furthest state reached in the audit trail, and the current step pulses (it turns green when resolved).
 * **Guided demo dock.** A floating narrator showing an 8-segment progress bar, the step title and what is actually happening. It turns amber and waits at human approval, then shows end-to-end time, detection latency and rows accounted, all read from API responses.
 * **Architecture diagram.** Two lanes (data plane / control plane) with the *held* path (critical, dashed) and the *approved fix* path (good, dashed). Dashes on data-plane edges travel downstream. Selecting a node shows its guarantees and source files.
 

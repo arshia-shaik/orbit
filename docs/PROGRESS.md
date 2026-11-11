@@ -22,7 +22,8 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 
 - ✅ Guided demo ("Watch a recovery"): drives the real API end to end and pauses for human approval
 - ✅ Architecture page: interactive data-plane / control-plane diagram with guarantees and code paths
-- ✅ Mission Control hero: platform verdict + stage-by-stage asset health map
+- ✅ Mission Control hero: platform verdict, orbit map of all 23 assets (live health) and a per-layer ledger
+- ✅ Visual system: glass surfaces with cursor spotlight, aurora backdrop, Space Grotesk display type, count-up KPIs, glowing lineage/lifecycle state; status green re-validated for colour-vision deficiency
 
 ## P2: advanced
 - ✅ Approved execution, downstream replay, verification, rollback, idempotency, hash pinning

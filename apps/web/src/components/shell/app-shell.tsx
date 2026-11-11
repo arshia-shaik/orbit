@@ -20,7 +20,7 @@ import { StatusDot } from "../ui/status";
 import { AutopilotButton, AutopilotDock } from "./autopilot-dock";
 import { CommandPalette } from "./command-palette";
 import { OrbitMark } from "./logo";
-import { NAV } from "./nav";
+import { NAV_GROUPS } from "./nav";
 
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -38,8 +38,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         setPaletteOpen((o) => !o);
       }
     };
+    // cursor spotlight for .glass surfaces: one listener, CSS does the rest
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.(".glass") as HTMLElement | null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointermove", onMove); };
   }, []);
 
   return (
@@ -81,26 +90,34 @@ function Sidebar({ className, onClose }: { className?: string; onClose?: () => v
   const { data: overview } = useQuery({ queryKey: ["overview", "14d"], queryFn: () => api.overview("14d") });
   const active = overview?.kpis.active_incidents ?? 0;
   return (
-    <aside className={cn("w-[232px] shrink-0 flex-col border-r border-border bg-surface/60 backdrop-blur", className)}>
-      <div className="flex h-14 items-center gap-2.5 px-4">
-        <OrbitMark className="h-7 w-7" />
+    <aside className={cn("w-[240px] shrink-0 flex-col border-r border-border bg-[var(--glass)] backdrop-blur-2xl", className)}>
+      <div className="flex h-16 items-center gap-3 px-4">
+        <div className="relative">
+          <div className="absolute inset-0 rounded-xl bg-accent/40 blur-lg" aria-hidden />
+          <OrbitMark className="relative h-8 w-8" />
+        </div>
         <div className="leading-none">
-          <div className="text-[15px] font-semibold tracking-[0.14em] text-text">ORBIT</div>
-          <div className="mt-1 text-[10px] tracking-wide text-faint">Data reliability</div>
+          <div className="font-display text-[17px] font-bold tracking-[0.2em] text-text">ORBIT</div>
+          <div className="mt-1 text-[10px] tracking-wide text-faint">Data reliability platform</div>
         </div>
         {onClose && (
           <button onClick={onClose} className="ml-auto text-muted" aria-label="Close navigation"><X className="h-4 w-4" /></button>
         )}
       </div>
-      <nav className="mt-2 flex flex-col gap-0.5 px-2.5" aria-label="Primary">
-        {NAV.map(({ href, label, icon: Icon }) => {
+      <nav className="mt-3 flex flex-col gap-4 px-3" aria-label="Primary">
+        {NAV_GROUPS.map((g) => (
+        <div key={g.label}>
+        <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-faint">{g.label}</div>
+        <div className="flex flex-col gap-0.5">
+        {g.items.map(({ href, label, icon: Icon }) => {
           const on = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <Link key={href} href={href} aria-current={on ? "page" : undefined}
-              className={cn("group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors",
-                on ? "bg-surface-3 text-text" : "text-muted hover:bg-surface-3/60 hover:text-text")}>
-              {on && <span className="absolute -left-2.5 top-2 bottom-2 w-[3px] rounded-r bg-accent" />}
-              <Icon className={cn("h-4 w-4", on ? "text-accent" : "text-faint group-hover:text-text-2")} />
+              className={cn("group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-all",
+                on ? "bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_16%,transparent),color-mix(in_oklab,var(--accent)_3%,transparent))] text-text shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent)_22%,transparent)_inset]"
+                  : "text-muted hover:bg-surface-3/60 hover:text-text")}>
+              {on && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r bg-accent shadow-[0_0_12px_2px_var(--accent)]" />}
+              <Icon className={cn("h-4 w-4 transition-colors", on ? "text-accent drop-shadow-[0_0_6px_var(--accent)]" : "text-faint group-hover:text-text-2")} />
               {label}
               {href === "/incidents" && active > 0 && (
                 <span className="ml-auto rounded-md bg-critical/15 px-1.5 py-0.5 text-[10px] font-semibold text-critical tabular">{active}</span>
@@ -111,9 +128,12 @@ function Sidebar({ className, onClose }: { className?: string; onClose?: () => v
             </Link>
           );
         })}
+        </div>
+        </div>
+        ))}
       </nav>
       <div className="mt-auto space-y-3 p-4">
-        <div className="rounded-lg border border-border bg-surface-2 p-3">
+        <div className="rounded-xl border border-border bg-surface-2/60 p-3">
           <div className="text-[10px] font-medium uppercase tracking-wider text-faint">Workspace</div>
           <div className="mt-1 text-[13px] font-medium text-text">Lumen Commerce</div>
           <div className="text-[11px] text-muted">Sandbox · synthetic data</div>
@@ -142,7 +162,7 @@ function TopBar({ onSearch, onMenu }: { onSearch: () => void; onMenu: () => void
     : { tone: "good" as const, label: "All systems operational" };
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-bg/40 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <button onClick={onMenu} className="text-muted lg:hidden" aria-label="Open navigation"><Menu className="h-5 w-5" /></button>
       <div className="hidden items-center gap-2 text-[13px] sm:flex">
         <span className="font-medium text-text">Lumen Commerce</span>
@@ -166,7 +186,7 @@ function TopBar({ onSearch, onMenu }: { onSearch: () => void; onMenu: () => void
       <div className="ml-auto flex items-center gap-1.5">
         {health && !health.read_only && <AutopilotButton className="mr-1 max-md:hidden" />}
         <button onClick={onSearch}
-          className="flex h-8 w-60 items-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 text-xs text-muted transition-colors hover:border-border-strong max-sm:w-8 max-sm:justify-center">
+          className="flex h-8 w-60 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong bg-surface-2/60 px-2.5 backdrop-blur text-xs text-muted transition-colors hover:border-border-strong max-sm:w-8 max-sm:justify-center">
           <Search className="h-3.5 w-3.5" />
           <span className="max-sm:hidden">Search assets, incidents…</span>
           <span className="ml-auto max-sm:hidden"><Kbd>Ctrl&nbsp;K</Kbd></span>
@@ -212,7 +232,7 @@ function Notifications() {
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={8} className="z-50 w-[380px] rounded-xl border border-border-strong bg-surface shadow-card">
+        <Popover.Content align="end" sideOffset={8} className="z-50 w-[380px] rounded-xl border border-border-strong bg-surface/95 shadow-card backdrop-blur-xl">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <span className="text-[13px] font-semibold">Activity</span>
             <span className="text-[11px] text-faint">Audit stream · newest first</span>

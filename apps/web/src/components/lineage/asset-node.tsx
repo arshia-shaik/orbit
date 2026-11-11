@@ -33,18 +33,22 @@ export const AssetNode = memo(function AssetNode({ data, selected }: NodeProps &
   return (
     <div
       className={cn(
-        "group relative h-[62px] w-[184px] overflow-hidden rounded-[10px] border bg-surface transition-all duration-200",
-        selected ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]" : "border-border-strong",
+        "group relative h-[62px] w-[184px] overflow-hidden rounded-xl border transition-all duration-200 hover:-translate-y-0.5",
+        selected ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent),0_0_28px_-4px_var(--accent)]"
+          : status === "FAILED" ? "border-critical/70 shadow-[0_0_26px_-6px_var(--critical)]"
+          : status === "POTENTIALLY_IMPACTED" ? "border-warning/50 shadow-[0_0_20px_-8px_var(--warning)]" : "border-border-strong",
         data.emphasis === "dim" && "opacity-25 saturate-50",
         ring,
         data.asset_type === "TRANSFORMATION" && "border-dashed",
       )}
     >
-      <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: toneVar[h.tone] }} aria-hidden />
+      <span className="absolute inset-0" aria-hidden
+        style={{ background: `linear-gradient(135deg, color-mix(in oklab, ${toneVar[h.tone]} ${status === "HEALTHY" ? 5 : 14}%, var(--surface)), var(--surface) 65%)` }} />
+      <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: toneVar[h.tone], boxShadow: `0 0 10px ${toneVar[h.tone]}` }} aria-hidden />
       {status === "FAILED" && <span className="absolute inset-0 animate-pulse bg-critical/[0.06]" aria-hidden />}
       <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--axis)]" />
       <Handle type="source" position={Position.Bottom} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--axis)]" />
-      <div className="flex h-full items-center gap-2 pl-3 pr-2.5">
+      <div className="relative flex h-full items-center gap-2 pl-3 pr-2.5">
         <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-text-2">
           <Icon className="h-3.5 w-3.5" />
         </div>

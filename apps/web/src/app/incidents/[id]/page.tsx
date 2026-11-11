@@ -47,8 +47,11 @@ export default function IncidentWorkbench() {
     <div className="space-y-5">
       <div>
         <Link href="/incidents" className="mb-3 inline-flex items-center gap-1 text-xs text-muted hover:text-text"><ArrowLeft className="h-3.5 w-3.5" /> Incidents</Link>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
+        <div className="glass relative flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-3xl border p-6 shadow-card">
+          <div className="pointer-events-none absolute -left-24 -top-32 h-72 w-72 rounded-full opacity-25 blur-[80px]" aria-hidden
+            style={{ background: inc.status === "RESOLVED" ? "var(--good)" : inc.severity === "CRITICAL" ? "var(--critical)" : inc.severity === "HIGH" ? "var(--serious)" : "var(--warning)" }} />
+          <div className="pointer-events-none absolute inset-0 hero-grid" aria-hidden />
+          <div className="relative min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-[13px] text-muted">{inc.id}</span>
               <SeverityBadge severity={inc.severity} />
@@ -56,18 +59,17 @@ export default function IncidentWorkbench() {
               <Badge>{categoryLabel(inc.category)}</Badge>
               {inc.simulation_id && <Badge tone="accent2"><FlaskConical className="h-3 w-3" />Chaos Lab · simulated</Badge>}
             </div>
-            <h1 className="mt-2 text-[22px] font-semibold tracking-tight text-text">{inc.title}</h1>
-            <p className="mt-1 text-[13px] text-muted">
+            <h1 className="font-display mt-3 text-[28px] font-semibold leading-tight text-text sm:text-[32px]">{inc.title}</h1>
+            <p className="mt-2 text-[13px] text-muted">
               Detected {ago(inc.detected_at)} in <Link className="font-mono text-text-2 hover:text-accent" href={`/runs/${inc.run_id}`}>{inc.run_id}</Link>
               {" "}· batch <span className="font-mono text-text-2">{inc.batch_id ?? "—"}</span> · business date {bizDate(inc.business_date)}
               {" "}· detection latency <span className="text-text-2">{ms(inc.detection_latency_ms)}</span>
             </p>
           </div>
-          <ActionBar d={d} planId={plan?.id} />
+          <div className="relative"><ActionBar d={d} planId={plan?.id} /></div>
+          <div className="relative w-full border-t border-border pt-5"><Lifecycle status={inc.status} timeline={d.timeline} /></div>
         </div>
       </div>
-
-      <Card className="px-5 py-4"><Lifecycle status={inc.status} timeline={d.timeline} /></Card>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
@@ -77,7 +79,8 @@ export default function IncidentWorkbench() {
             <div className="border-t border-border px-5 py-4">
               {inv ? <InvestigationPanel inv={inv} onCite={cite} /> : (
                 <EmptyState icon={<Bot className="h-4.5 w-4.5" />} title="Not investigated yet"
-                  description="Investigation collects run logs, run history, check trends and remediation feasibility, then produces an evidence-cited diagnosis." />
+                  description="Investigation collects run logs, run history, check trends and remediation feasibility, then produces an evidence-cited diagnosis."
+                  action={d.allowed_actions.includes("investigate") ? <InvestigateButton id={inc.id} /> : undefined} />
               )}
             </div>
           </Card>
@@ -212,4 +215,15 @@ function ActionBar({ d, planId }: { d: IncidentDetail; planId?: string }) {
       : null;
   }
   return <div className="flex flex-wrap items-center gap-2">{buttons}</div>;
+}
+
+function InvestigateButton({ id }: { id: string }) {
+  const qc = useQueryClient();
+  const m = useMutation({
+    mutationFn: () => api.investigate(id),
+    onSuccess: () => toast.success("Investigation complete"),
+    onSettled: () => qc.invalidateQueries(),
+    onError: (e) => toast.error(e instanceof ApiError ? `${e.code}: ${e.message}` : String(e)),
+  });
+  return <Button variant="primary" loading={m.isPending} onClick={() => m.mutate()}><Bot className="h-3.5 w-3.5" />Run investigation</Button>;
 }

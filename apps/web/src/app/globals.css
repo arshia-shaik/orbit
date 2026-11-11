@@ -27,21 +27,33 @@
   --series-2: #0f8f7f;
   --series-3: #7c4fd6;
 
-  --good: #0b8a0b;
+  --good: #0f8a6c;
   --warning: #b97a00;
   --serious: #d4622f;
   --critical: #d03b3b;
   --neutral: #66768d;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -8px rgba(15, 23, 42, 0.08);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.14);
+  --hairline-hi: rgba(15, 23, 42, 0.14);
+  --hairline-lo: rgba(15, 23, 42, 0.05);
+  --glass: rgba(255, 255, 255, 0.78);
+  --aurora-1: rgba(14, 159, 145, 0.10);
+  --aurora-2: rgba(62, 99, 221, 0.10);
+  --aurora-3: rgba(124, 79, 214, 0.05);
 }
 
 .dark {
-  --bg: #080d18;
-  --surface: #0f1729;
-  --surface-2: #131d31;
-  --surface-3: #172235;
-  --border: rgba(148, 163, 184, 0.1);
-  --border-strong: rgba(148, 163, 184, 0.2);
+  --bg: #04060d;
+  --surface: #0a101f;
+  --surface-2: #0e1527;
+  --surface-3: #141d33;
+  --border: rgba(148, 163, 184, 0.09);
+  --border-strong: rgba(148, 163, 184, 0.18);
+  --hairline-hi: rgba(255, 255, 255, 0.13);
+  --hairline-lo: rgba(255, 255, 255, 0.025);
+  --glass: rgba(12, 18, 34, 0.66);
+  --aurora-1: rgba(54, 214, 198, 0.13);
+  --aurora-2: rgba(108, 142, 255, 0.16);
+  --aurora-3: rgba(167, 100, 230, 0.08);
   --text: #f4f7fc;
   --text-2: #c4cfdd;
   --muted: #93a4ba;
@@ -49,19 +61,19 @@
   --accent: #36d6c6;
   --accent-2: #6c8eff;
   --accent-soft: rgba(54, 214, 198, 0.1);
-  --grid: #1b263b;
-  --axis: #2a3852;
+  --grid: #141d30;
+  --axis: #26334d;
 
   --series-1: #5a7bf0;
   --series-2: #14a090;
   --series-3: #a764e6;
 
-  --good: #0ca30c;
+  --good: #22b892;
   --warning: #fab219;
   --serious: #ec835a;
   --critical: #d03b3b;
   --neutral: #7d8da5;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 20px 40px -24px rgba(0, 0, 0, 0.8);
 }
 
 @theme inline {
@@ -85,6 +97,7 @@
   --color-neutral: var(--neutral);
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-display-face), var(--font-geist-sans), system-ui, sans-serif;
   --shadow-card: var(--shadow);
   --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
@@ -95,7 +108,44 @@
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
-html, body { background: var(--bg); color: var(--text); }
+html, body { background-color: var(--bg); color: var(--text); }
+/* aurora backdrop: three soft light sources behind everything */
+body {
+  background-image:
+    radial-gradient(900px 520px at 8% -8%, var(--aurora-1), transparent 62%),
+    radial-gradient(1000px 600px at 92% -12%, var(--aurora-2), transparent 60%),
+    radial-gradient(800px 600px at 60% 110%, var(--aurora-3), transparent 60%);
+  background-attachment: fixed;
+}
+.font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+
+/* glass surface: translucent fill, light-catching 1px gradient edge, cursor spotlight */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--glass) 100%, white 1.5%), var(--glass));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-color: transparent !important;
+}
+.glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: -1;
+  background: linear-gradient(165deg, var(--hairline-hi), var(--hairline-lo) 38%, var(--hairline-lo) 70%, color-mix(in oklab, var(--hairline-hi) 60%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), color-mix(in oklab, var(--accent) 7%, transparent), transparent 42%);
+  opacity: 0; transition: opacity 300ms ease;
+}
+.glass:hover::after { opacity: 1; }
+
+/* gradient ink for display headings */
+.ink-gradient {
+  background: linear-gradient(180deg, var(--text) 30%, color-mix(in oklab, var(--text) 62%, var(--accent-2)));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 body { font-feature-settings: "cv11", "ss01"; }
 ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
 
@@ -132,10 +182,10 @@ body { font-feature-settings: "cv11", "ss01"; }
 /* Mission Control hero: faint engineering grid that fades out to the right/bottom */
 .hero-grid {
   background-image:
-    linear-gradient(color-mix(in oklab, var(--text) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--text) 5%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 70% 90% at 15% 0%, black 10%, transparent 75%);
+    linear-gradient(color-mix(in oklab, var(--text) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--text) 4%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 60% 80% at 75% 50%, black 0%, transparent 70%);
 }
 
 /* stage connector in the flow map: a dashed line whose dashes travel downstream */
@@ -155,6 +205,19 @@ body { font-feature-settings: "cv11", "ss01"; }
 .page-enter { animation: page-enter 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* orbit map */
+.orbit-ring { animation: orbit-spin 120s linear infinite; }
+.orbit:hover .orbit-ring { animation-play-state: paused; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+.orbit-pulse { animation: orbit-pulse 1.8s ease-out infinite; }
+@keyframes orbit-pulse { 0% { transform: scale(0.7); opacity: 0.55; } 100% { transform: scale(2.1); opacity: 0; } }
+.orbit-label { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+
+/* count-up numbers keep their width steady */
+.countup { font-variant-numeric: tabular-nums; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .orbit-ring, .orbit-pulse, .flow-line, .arch-flow { animation: none !important; }
+  .orbit-particle { display: none; }
 }

@@ -32,6 +32,10 @@ The demo is one continuous loop, and **every step runs on real backend code**:
 There is no fake state. A button that says "Validate" runs validation, and the dashboard numbers are
 SQL aggregates over saved runs, check results and incidents.
 
+**Orbit map.** Mission Control opens on a live orbital view of the platform: each of the 23 assets
+circles the core on the ring of its layer, coloured by its computed health, so a failure and its
+downstream blast radius are visible at a glance.
+
 **Guided demo.** Click **Watch a recovery** on Mission Control and ORBIT drives that whole loop
 itself through the real API: it switches pages and narrates each step, then **stops and waits for
 you to approve** the fix, because nothing executes without a human. The full run takes about 25 seconds.

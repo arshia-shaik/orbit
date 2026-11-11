@@ -27,7 +27,7 @@ const click = (text) => page.evaluate((t) => [...document.querySelectorAll("butt
 const snap = async (name) => shots && page.screenshot({ path: `${shots}/${name}.png` });
 
 await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-await waitText("Data flow ·"); // client-rendered → hydrated
+await page.waitForSelector("svg.orbit", { timeout: 60_000 }); // client-rendered → hydrated
 await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.innerText.includes("Watch a recovery") && !b.disabled));
 await click("Watch a recovery");
 step("guided demo started");

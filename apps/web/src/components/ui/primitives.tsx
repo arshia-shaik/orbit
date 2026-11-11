@@ -11,7 +11,7 @@ import { cn } from "@/lib/format";
 
 // ------------------------------------------------------------------ card
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cn("rounded-xl border border-border bg-surface shadow-card", className)} {...p} />;
+  return <div className={cn("glass rounded-2xl border border-border shadow-card", className)} {...p} />;
 }
 
 export function CardHeader({ title, description, action, className, icon }: {
@@ -39,8 +39,8 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-accent text-[#04201d] hover:brightness-110 shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset]",
-        secondary: "bg-surface-3 text-text border border-border hover:border-border-strong hover:bg-surface-2",
+        primary: "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--accent)_100%,white_18%),var(--accent))] text-[#03201c] shadow-[0_0_0_1px_rgba(255,255,255,0.14)_inset,0_8px_24px_-10px_var(--accent)] hover:brightness-110",
+        secondary: "bg-surface-3/70 text-text border border-border-strong backdrop-blur hover:bg-surface-3 hover:border-[color-mix(in_oklab,var(--accent)_35%,transparent)]",
         ghost: "text-text-2 hover:bg-surface-3 hover:text-text",
         danger: "bg-critical/12 text-critical border border-critical/30 hover:bg-critical/20",
         outline: "border border-border-strong text-text hover:bg-surface-3",
@@ -118,12 +118,12 @@ export function Segmented<T extends string>({ value, options, onChange, size = "
   value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5">
+    <div role="radiogroup" className="inline-flex rounded-xl border border-border-strong bg-surface-2/70 p-0.5 backdrop-blur">
       {options.map((o) => (
         <button key={o.value} role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
           className={cn("rounded-md font-medium transition-colors cursor-pointer",
             size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
-            value === o.value ? "bg-surface-3 text-text shadow-sm" : "text-muted hover:text-text")}>
+            value === o.value ? "bg-surface-3 text-text shadow-[0_0_0_1px_var(--border-strong),0_4px_12px_-6px_rgba(0,0,0,0.6)]" : "text-muted hover:text-text")}>
           {o.label}
         </button>
       ))}
@@ -170,11 +170,15 @@ export function PageHeader({ title, description, actions, eyebrow }: {
   title: ReactNode; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-faint">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold tracking-tight text-text">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p>}
+        {eyebrow && (
+          <div className="mb-2.5 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+            <span className="h-px w-5 bg-gradient-to-r from-transparent to-accent" aria-hidden />{eyebrow}
+          </div>
+        )}
+        <h1 className="font-display ink-gradient text-[30px] font-semibold leading-[1.1] sm:text-[34px]">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>

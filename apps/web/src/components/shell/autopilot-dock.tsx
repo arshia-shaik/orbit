@@ -116,11 +116,13 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 /** Launch button used in the top bar and the Mission Control hero. */
-export function AutopilotButton({ className, size = "sm", label = "Guided demo" }: { className?: string; size?: "sm" | "md" | "lg"; label?: string }) {
+export function AutopilotButton({ className, size = "sm", label = "Guided demo", variant = "outline" }: {
+  className?: string; size?: "sm" | "md" | "lg"; label?: string; variant?: "outline" | "primary" | "secondary";
+}) {
   const a = useAutopilot();
   const busy = a.status === "running" || a.status === "awaiting-approval";
   return (
-    <Button size={size} variant="outline" className={className} onClick={a.start} disabled={busy}>
+    <Button size={size} variant={variant} className={className} onClick={a.start} disabled={busy}>
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
       {busy ? "Demo running…" : label}
     </Button>

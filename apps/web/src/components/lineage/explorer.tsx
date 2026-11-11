@@ -100,7 +100,7 @@ function Graph({ graph }: { graph: LineageGraph }) {
   const failed = graph.nodes.filter((n) => n.health?.status === "FAILED").map((n) => n.id);
 
   return (
-    <div className="grid gap-0 overflow-hidden rounded-xl border border-border bg-surface shadow-card lg:grid-cols-[1fr_380px]"
+    <div className="glass grid gap-0 overflow-hidden rounded-2xl border border-border shadow-card lg:grid-cols-[1fr_380px]"
       style={{ gridTemplateColumns: selected ? undefined : "1fr" }}>
       <div className="relative flex h-[calc(100vh-210px)] min-h-[600px] flex-col">
         <div className="z-10 flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2.5">
