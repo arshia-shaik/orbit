@@ -19,7 +19,7 @@ The Next.js console has an interactive React Flow lineage graph. Tested end to e
 ## Resume bullets (pick 3–4)
 
 **Data engineering**
-- Built a write-audit-publish ingestion pipeline on **DuckDB + Parquet**. **13 contract checks per batch** are generated from YAML data contracts (schema, uniqueness against published data, not-null, accepted values, ranges, foreign keys, freshness) and audit **1M rows in ~0.7 s** on a laptop.
+- Built a write-audit-publish ingestion pipeline on **DuckDB + Parquet**. **14 contract checks per batch** are generated from YAML data contracts (schema, uniqueness against published data, not-null, accepted values, ranges, foreign keys, freshness) and audit **1M rows in ~0.7 s** on a laptop.
 - Designed idempotent, atomic batch processing (a SHA-256 ingestion ledger, temp-file + rename writes, an immutable raw layer) so failing batches are held instead of published, with **no silent data loss** enforced by row-level accounting.
 - Added **statistical volume-anomaly detection** for the failure contract checks can't see, a partial export where every row is valid: a robust z-score (median/MAD) over each source's own published history, gated by a practical-significance floor and computed on *new* distinct keys so one fault never raises two incidents. It is evaluated on labelled cases with **zero false alarms** across all other scenarios, and partial exports are recovered by replaying the archived complete export through the normal gate.
 - Implemented lineage-based impact propagation over a 23-asset dependency graph, distinguishing *directly failed* from *potentially impacted* assets with shortest-path explanations.

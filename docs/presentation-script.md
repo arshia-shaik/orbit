@@ -1,6 +1,6 @@
 # ORBIT: presentation script and technology guide
 
-Everything you need to present ORBIT and answer questions about it: what to say, what to click,
+Everything you need to present ORBIT (for deeper follow-up questions, see [study-guide.md](study-guide.md)): what to say, what to click,
 every technology used, which AI model runs and why, and how real data pipelines plug in.
 
 ---

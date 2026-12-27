@@ -35,7 +35,7 @@ const NODES: NodeSpec[] = [
     code: ["services/workspace.py"], live: { href: "/lineage?asset=orders_raw", label: "orders_raw in lineage" } },
   { id: "audit", lane: "data", col: 3, title: "Contract audit gate", sub: "write-audit-publish", icon: FileCheck2,
     what: "Quality checks are generated from YAML data contracts and executed as SQL in DuckDB over the Arrow batch: schema, uniqueness (in-batch and against published data), not-null, null rate, accepted values, ranges, foreign keys and freshness. Any blocking failure holds the whole batch.",
-    guarantees: ["The same SQL predicates drive detection and quarantine, they cannot diverge", "1M rows audited by 13 checks in ~0.7 s (docs/benchmarks.md)"],
+    guarantees: ["The same SQL predicates drive detection and quarantine, they cannot diverge", "1M rows audited by 14 checks in ~0.7 s (docs/benchmarks.md)"],
     code: ["services/contracts.py", "services/quality.py", "pipelines/contracts/*.yaml"], live: { href: "/pipelines/ingest_orders", label: "ingest_orders" } },
   { id: "clean", lane: "data", col: 4, title: "Clean (published)", sub: "one file per batch", icon: Layers,
     what: "Only batches that pass every blocking check are published. One partition file per batch means a remediated batch replaces exactly its own partition.",

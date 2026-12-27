@@ -4,7 +4,7 @@ Short architecture decision records: the context, the decision, and what it cost
 
 ## D1. No distributed stack in the prototype
 **Context.** The brief lists Kafka, Spark, Airflow and Kubernetes as *future* options.
-**Decision.** DuckDB over Parquet in one process. DuckDB audits 1M rows across all 13 contract
+**Decision.** DuckDB over Parquet in one process. DuckDB audits 1M rows across all 14 contract
 checks in about 0.7 s on a laptop ([benchmarks.md](benchmarks.md)), far beyond what the demo needs.
 **Cost.** One machine, one writer. The services are module-bounded, so ingestion workers, a queue
 and object storage can be introduced later without rewriting the domain logic.

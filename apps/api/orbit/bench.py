@@ -95,7 +95,7 @@ def run(sizes: list[int], out: Path) -> str:
             ws.publish("products", "p", generate_products(p))
             c = get_contract("orders")
 
-            # contract audit on a clean batch (all 13 batch checks incl. FK + cross-batch uniqueness)
+            # contract audit on a clean batch (all 14 batch checks incl. FK + cross-batch uniqueness)
             t_audit, (outs, _) = timed(lambda o=orders, ws=ws, c=c: audit_batch(ws, c, o, "bench"))
             assert all(o.passed for o in outs), [o.message for o in outs if not o.passed]
 
@@ -175,7 +175,7 @@ def run(sizes: list[int], out: Path) -> str:
         "",
         "## Data plane (median of 3 runs, single process, wall clock)",
         "",
-        "| Orders in batch | Contract audit (13 checks) | Records/s audited | Detection on faulty batch | revenue_mart transform | Dedupe validation (isolated) |",
+        "| Orders in batch | Contract audit (14 checks) | Records/s audited | Detection on faulty batch | revenue_mart transform | Dedupe validation (isolated) |",
         "|---:|---:|---:|---:|---:|---:|",
         *[f"| {r['n']:,} | {r['audit']*1000:,.0f} ms | {r['n']/r['audit']:,.0f} | {r['detect']*1000:,.0f} ms | "
           f"{r['tx']*1000:,.0f} ms | {r['rem']*1000:,.0f} ms |" for r in rows_out],

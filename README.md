@@ -15,6 +15,8 @@ cause using evidence, and walks a human through a validated, reversible fix.
 
 ---
 
+> **Preparing for questions?** [docs/study-guide.md](docs/study-guide.md) covers the architecture, every dataset and table, how each part works, and a question bank with answers.
+>
 > **Presenting ORBIT?** Read [docs/presentation-script.md](docs/presentation-script.md): a click-by-click demo script, every technology and why, which AI model runs, how external pipelines plug in, and likely questions with answers.
 
 ## What it does
@@ -237,7 +239,7 @@ byte-identical after chaos.
 
 Measured by `make bench` on a 16-core laptop. Full table and machine specs: [docs/benchmarks.md](docs/benchmarks.md).
 
-| Orders in batch | All 13 contract checks | Throughput |
+| Orders in batch | All 14 contract checks | Throughput |
 |---:|---:|---:|
 | 10,000 | 164 ms | 61 k rows/s |
 | 100,000 | 343 ms | 291 k rows/s |
