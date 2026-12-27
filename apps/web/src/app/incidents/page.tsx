@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, FlaskConical, ShieldCheck } from "lucide-rea
 import { useState } from "react";
 
 import { IncidentTable } from "@/components/incidents/incident-table";
+import { PostureStrip } from "@/components/incidents/posture-strip";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, PageHeader, Segmented, Skeleton } from "@/components/ui/primitives";
 import { SEVERITY, toneVar } from "@/components/ui/status";
 import { api } from "@/lib/api";
@@ -32,6 +33,7 @@ export default function IncidentsPage() {
       <PageHeader eyebrow="Incident Center" title="Incidents"
         description="Every incident is opened by a failed blocking contract check on a real pipeline run. Lifecycle transitions are validated server-side — safety gates cannot be skipped from the UI."
         actions={<ButtonLink href="/chaos" variant="secondary"><FlaskConical className="h-3.5 w-3.5" /> Inject a failure</ButtonLink>} />
+      <PostureStrip />
       <Card>
         <div className="flex flex-wrap items-center gap-3 px-5 py-3">
           <Segmented<Scope> value={scope} onChange={(v) => { setScope(v); setPage(1); }}

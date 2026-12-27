@@ -8,7 +8,7 @@ import {
 import { cn, titleCase } from "@/lib/format";
 import type { HealthStatus, IncidentStatus, Severity } from "@/lib/types";
 
-type Tone = "good" | "warning" | "serious" | "critical" | "neutral" | "accent" | "accent2";
+export type Tone = "good" | "warning" | "serious" | "critical" | "neutral" | "accent" | "accent2";
 
 const toneText: Record<Tone, string> = {
   good: "text-good", warning: "text-warning", serious: "text-serious", critical: "text-critical",

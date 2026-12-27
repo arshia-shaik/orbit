@@ -16,7 +16,8 @@ export function ms(x: number | null | undefined): string {
   if (x < 1) return `${x.toFixed(2)} ms`;
   if (x < 1000) return `${Math.round(x)} ms`;
   if (x < 60_000) return `${(x / 1000).toFixed(x < 10_000 ? 2 : 1)} s`;
-  return `${(x / 60_000).toFixed(1)} min`;
+  if (x < 3_600_000) return `${(x / 60_000).toFixed(1)} min`;
+  return `${(x / 3_600_000).toFixed(1)} h`;
 }
 
 export function ago(iso: string | null | undefined, now = Date.now()): string {
