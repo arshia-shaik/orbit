@@ -101,6 +101,13 @@ def define_checks(c: Contract) -> list[CheckDef]:
                             CheckSeverity.BLOCKING,
                             f"A batch arrives for every business date (max lag {c.freshness.max_lag_days}d)",
                             {"max_lag_days": c.freshness.max_lag_days}))
+    if c.volume:
+        v = c.volume
+        out.append(CheckDef(check_id(c.name, CheckType.VOLUME, c.primary_key), asset, CheckType.VOLUME, c.primary_key,
+                            CheckSeverity.BLOCKING if v.severity == "blocking" else CheckSeverity.WARN,
+                            f"Distinct `{c.primary_key}` count is in line with the last {v.window} published batches "
+                            f"(robust z ≤ {v.z_threshold} or change < {v.min_relative_change:.0%})",
+                            v.model_dump()))
     return out
 
 
@@ -221,7 +228,7 @@ def run_row_checks(
     pk = c.primary_key
     out: list[CheckOutcome] = []
     for d in checks:
-        if d.check_type in (CheckType.SCHEMA, CheckType.FRESHNESS, CheckType.ROW_COUNT):
+        if d.check_type in (CheckType.SCHEMA, CheckType.FRESHNESS, CheckType.ROW_COUNT, CheckType.VOLUME):
             continue
         if d.column and d.column not in usable_columns:
             continue  # column drifted: schema check already reports it, value checks would be meaningless
@@ -339,6 +346,60 @@ def freshness_check(
             "lag_days": lag_days,
             "max_lag_days": lag,
             "last_successful_ingestion": last_arrival,
+        },
+    )
+    o.duration_ms = (time.perf_counter() - t0) * 1000
+    return o
+
+
+# --------------------------------------------------------------------------- volume
+def volume_check(c: Contract, observed: int, history: list[tuple[date, int]]) -> CheckOutcome | None:
+    """Robust volume test for one batch against the source's own published history.
+
+    ``history`` is ``[(business_date, distinct_keys)]`` for earlier published batches, newest first.
+    Baseline: median and MAD of the last ``window`` values; σ̂ = 1.4826·MAD, falling back to
+    1.2533·mean-absolute-deviation when MAD is 0, floored at one key. The batch fails only if
+    |z| > ``z_threshold`` **and** |Δ| / median ≥ ``min_relative_change``. Pure arithmetic: the same
+    inputs always give the same verdict.
+    """
+    if not c.volume:
+        return None
+    t0 = time.perf_counter()
+    v = c.volume
+    defn = next(x for x in define_checks(c) if x.check_type == CheckType.VOLUME)
+    window = [n for _, n in history[: v.window]]
+    if len(window) < v.min_history:
+        o = _outcome(defn, True, float(observed), None, 0, observed,
+                     f"Volume not evaluated: {len(window)} of {v.min_history} required published batches in history",
+                     {"history_size": len(window), "evaluated": False})
+        o.duration_ms = (time.perf_counter() - t0) * 1000
+        return o
+    s = sorted(window)
+    m = len(s) // 2
+    median = float(s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2)
+    devs = sorted(abs(x - median) for x in window)
+    mad = float(devs[m] if len(devs) % 2 else (devs[m - 1] + devs[m]) / 2)
+    sigma = 1.4826 * mad if mad > 0 else 1.2533 * (sum(devs) / len(devs))
+    sigma = max(sigma, 1.0)
+    z = (observed - median) / sigma
+    rel = (observed - median) / median if median else (0.0 if observed == 0 else 1.0)
+    half = max(v.z_threshold * sigma, v.min_relative_change * median)
+    low, high = max(0.0, median - half), median + half
+    anomalous = abs(z) > v.z_threshold and abs(rel) >= v.min_relative_change
+    direction = "drop" if observed < median else "spike"
+    o = _outcome(
+        defn, not anomalous, float(observed), round(v.z_threshold, 3), int(abs(observed - median)) if anomalous else 0,
+        int(round(median)),
+        (f"Volume {direction}: {observed:,} distinct `{c.primary_key}` vs a median of {median:,.0f} over the last "
+         f"{len(window)} published batches ({rel:+.0%}, robust z {z:+.1f}; expected {low:,.0f}–{high:,.0f})")
+        if anomalous else
+        f"Volume normal: {observed:,} distinct keys (median {median:,.0f}, {rel:+.1%}, expected {low:,.0f}–{high:,.0f})",
+        {
+            "evaluated": True, "observed_keys": observed, "median": median, "mad": mad, "sigma": round(sigma, 3),
+            "robust_z": round(z, 3), "relative_change": round(rel, 4), "direction": direction if anomalous else None,
+            "expected_low": round(low), "expected_high": round(high), "z_threshold": v.z_threshold,
+            "min_relative_change": v.min_relative_change,
+            "history": [{"business_date": d.isoformat(), "keys": n} for d, n in history[: v.window]],
         },
     )
     o.duration_ms = (time.perf_counter() - t0) * 1000

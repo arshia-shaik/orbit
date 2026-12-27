@@ -79,6 +79,13 @@ SCENARIOS: dict[str, Scenario] = {s.key: s for s in [
              "Orders reference customers that do not exist in the customer master.",
              "orders", IncidentCategory.REFERENTIAL_INTEGRITY,
              {"low": "2% orphaned orders", "medium": "6% orphaned orders", "high": "15% orphaned orders"}),
+    Scenario("volume_drop", "Partial export",
+             "The orders export times out and delivers only part of the day. Every delivered row is valid, "
+             "so only the statistical volume check can catch it.",
+             "orders", IncidentCategory.VOLUME_ANOMALY,
+             {"low": "30% of orders missing; the complete export is retained upstream",
+              "medium": "60% of orders missing; the complete export is retained upstream",
+              "high": "85% of orders missing; the upstream export itself is truncated (no replay)"}),
 ]}
 
 FAULT_RATES = {
@@ -86,6 +93,7 @@ FAULT_RATES = {
     "duplicate_orders": {"low": 0.01, "medium": 0.03, "high": 0.08},
     "null_explosion": {"low": 0.05, "medium": 0.18, "high": 0.45},
     "broken_foreign_keys": {"low": 0.02, "medium": 0.06, "high": 0.15},
+    "volume_drop": {"low": 0.30, "medium": 0.60, "high": 0.85},
 }
 
 
@@ -223,6 +231,7 @@ def run_simulation(session, sim_id: str) -> None:
     rate = FAULT_RATES.get(sim.scenario, {}).get(sim.intensity, 0.0)
     withheld: list[str] = []
     archive_only: dict[str, pa.Table] = {}
+    archive_override: dict[str, pa.Table] = {}  # what the upstream system retains, when it differs from delivery
     fault: Callable[[], tuple[pa.Table, dict]] | None = {
         "schema_drift": lambda: inject_schema_drift(batches["orders"], rng, rate),
         "duplicate_orders": lambda: inject_duplicates(batches["orders"], rng, rate, sim.intensity, p, day_index),
@@ -237,6 +246,15 @@ def run_simulation(session, sim_id: str) -> None:
         if sim.intensity != "high":
             archive_only["orders"] = batches["orders"]  # upstream retains it → replay possible
         injection.update({"withheld_sources": withheld, "retained_upstream": sim.intensity != "high"})
+    elif sim.scenario == "volume_drop":
+        full = batches["orders"]
+        dropped = _idx(rng, full.num_rows, rate)
+        keep = np.setdiff1d(np.arange(full.num_rows), dropped)
+        batches["orders"] = full.take(pa.array(keep))
+        if sim.intensity != "high":
+            archive_override["orders"] = full  # the complete export still exists upstream
+        injection.update({"delivered_rows": int(len(keep)), "complete_rows": full.num_rows,
+                          "missing_rows": int(len(dropped)), "retained_upstream": sim.intensity != "high"})
     sim.injection = injection
     if sim.scenario != "healthy":
         step("fault_injected", f"Injected fault: {scenario.title} ({sim.intensity})", **injection)
@@ -247,7 +265,7 @@ def run_simulation(session, sim_id: str) -> None:
             if source in archive_only:
                 write_parquet(archive_only[source], ws.batch_file("archive", source, bid))
             continue
-        write_parquet(table, ws.batch_file("archive", source, bid))
+        write_parquet(archive_override.get(source, table), ws.batch_file("archive", source, bid))
         write_parquet(table, ws.batch_file("landing", source, bid))
     step("delivered", "Batches delivered to sandbox landing zone" +
          (f" (withheld: {', '.join(withheld)})" if withheld else ""), withheld=withheld)

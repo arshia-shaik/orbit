@@ -109,12 +109,14 @@ CATEGORY_BY_CHECK = {
     CheckType.ACCEPTED_VALUES: IncidentCategory.INVALID_VALUES,
     CheckType.RANGE: IncidentCategory.INVALID_VALUES,
     CheckType.ROW_COUNT: IncidentCategory.EMPTY_OUTPUT,
+    CheckType.VOLUME: IncidentCategory.VOLUME_ANOMALY,
 }
 
 BASE_SEVERITY = {
     IncidentCategory.SCHEMA_DRIFT: Severity.HIGH,
     IncidentCategory.MISSING_BATCH: Severity.HIGH,
     IncidentCategory.EMPTY_OUTPUT: Severity.HIGH,
+    IncidentCategory.VOLUME_ANOMALY: Severity.MEDIUM,
     IncidentCategory.DUPLICATE_KEYS: Severity.MEDIUM,
     IncidentCategory.NULL_RATE_ANOMALY: Severity.MEDIUM,
     IncidentCategory.REFERENTIAL_INTEGRITY: Severity.MEDIUM,
@@ -156,6 +158,7 @@ TITLES = {
     IncidentCategory.REFERENTIAL_INTEGRITY: "Broken foreign keys in {asset}.{column}",
     IncidentCategory.INVALID_VALUES: "Out-of-contract values in {asset}.{column}",
     IncidentCategory.EMPTY_OUTPUT: "Empty model output: {asset}",
+    IncidentCategory.VOLUME_ANOMALY: "Volume anomaly in {asset}",
 }
 
 

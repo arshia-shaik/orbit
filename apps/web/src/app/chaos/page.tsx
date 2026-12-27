@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import {
-  ArrowUpRight, CalendarX2, CheckCircle2, Copy, FileType2, Loader2, Play, RotateCcw, ShieldCheck, Unlink, XCircle,
+  ArrowUpRight, CalendarX2, CheckCircle2, Copy, FileType2, Loader2, Play, RotateCcw, ShieldCheck, TrendingDown, Unlink, XCircle,
   Zap, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -19,7 +19,7 @@ import type { Scenario, SimulationDetail } from "@/lib/types";
 
 const ICONS: Record<string, LucideIcon> = {
   healthy: ShieldCheck, schema_drift: FileType2, duplicate_orders: Copy, null_explosion: Zap,
-  missing_batch: CalendarX2, broken_foreign_keys: Unlink,
+  missing_batch: CalendarX2, broken_foreign_keys: Unlink, volume_drop: TrendingDown,
 };
 
 const STEPS = [

@@ -1,10 +1,16 @@
 name: payments
-version: 2
+version: 3
 owner: finance-data@orbit.example
 description: Daily payment settlement batches from the payment processor.
 cadence: daily
 freshness:
   max_lag_days: 0
+volume:                    # statistical: distinct keys vs the trailing published history
+  window: 14               # business days of history
+  min_history: 5           # not evaluated until this many published batches exist
+  z_threshold: 3.5         # robust z-score (median / MAD), Iglewicz–Hoaglin cut-off
+  min_relative_change: 0.2 # and at least a 20% change, so a near-constant history can't alarm on noise
+  severity: blocking
 primary_key: payment_id
 columns:
   - {name: payment_id,        type: BIGINT,    nullable: false}

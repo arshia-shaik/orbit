@@ -104,6 +104,7 @@ class CheckType(StrEnum):
     RANGE = "RANGE"
     FRESHNESS = "FRESHNESS"
     ROW_COUNT = "ROW_COUNT"
+    VOLUME = "VOLUME"  # statistical: delivered key count vs the source's own history
 
 
 class CheckSeverity(StrEnum):
@@ -119,6 +120,7 @@ class IncidentCategory(StrEnum):
     REFERENTIAL_INTEGRITY = "REFERENTIAL_INTEGRITY"
     INVALID_VALUES = "INVALID_VALUES"
     EMPTY_OUTPUT = "EMPTY_OUTPUT"
+    VOLUME_ANOMALY = "VOLUME_ANOMALY"
 
 
 class Severity(StrEnum):
@@ -297,6 +299,7 @@ class IngestedBatch(Base):
     row_count: Mapped[int] = mapped_column(Integer)
     published_rows: Mapped[int] = mapped_column(Integer, default=0)
     quarantined_rows: Mapped[int] = mapped_column(Integer, default=0)
+    key_count: Mapped[int | None] = mapped_column(Integer)  # distinct primary keys delivered (volume history)
     run_id: Mapped[str] = mapped_column(ForeignKey("pipeline_runs.id"))
     arrived_at: Mapped[datetime] = mapped_column(UTCDateTime())
     processed_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)

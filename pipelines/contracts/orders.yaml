@@ -1,10 +1,16 @@
 name: orders
-version: 3
+version: 4
 owner: commerce-data@orbit.example
 description: Daily order batches delivered by the storefront export job (one batch per business date).
 cadence: daily             # exactly one batch per business date is expected
 freshness:
   max_lag_days: 0          # the batch for the current business date must have arrived
+volume:                    # statistical: distinct keys vs the trailing published history
+  window: 14               # business days of history
+  min_history: 5           # not evaluated until this many published batches exist
+  z_threshold: 3.5         # robust z-score (median / MAD), Iglewicz–Hoaglin cut-off
+  min_relative_change: 0.2 # and at least a 20% change, so a near-constant history can't alarm on noise
+  severity: blocking
 primary_key: order_id
 columns:
   - {name: order_id,        type: BIGINT,    nullable: false}

@@ -45,7 +45,7 @@ you to approve** the fix, because nothing executes without a human. The full run
 | ![Lineage](docs/screenshots/lineage.png) | ![Incident workbench](docs/screenshots/incident-workbench.png) |
 | **Lineage Explorer**: a failure in `orders_raw` propagates as risk down to `executive_dashboard`; the inventory branch stays healthy. | **Incident workbench**: lifecycle, cited evidence, before/after validation, row accounting, audit trail. |
 | ![Chaos Lab](docs/screenshots/chaos-lab.png) | ![AI Investigator](docs/screenshots/ai-investigator.png) |
-| **Chaos Lab**: six seeded scenarios × three intensities, with live progress from the audit stream. | **AI Investigator**: labelled *rules-based* when no LLM is available. Provenance is never faked. |
+| **Chaos Lab**: seven seeded scenarios × three intensities, with live progress from the audit stream. | **AI Investigator**: labelled *rules-based* when no LLM is available. Provenance is never faked. |
 | ![Guided demo](docs/screenshots/guided-demo.png) | ![Architecture](docs/screenshots/architecture.png) |
 | **Guided demo**: real API calls with live narration; it pauses for human approval before anything executes. | **Architecture page**: an interactive system diagram; each component lists its guarantees and source files. |
 | ![AI Governance](docs/screenshots/ai-governance.png) | |
@@ -159,6 +159,7 @@ cycle runs. The canonical baseline is hash-verified and never written to.
 | Null explosion | `payments.amount` null for 5–45% of rows | not-null (expected vs observed rate) | quarantine (refused above 50% of a batch) |
 | Missing batch | the day's orders export never lands | freshness SLA per business date | replay from the upstream archive; if it's lost → manual review + audited waiver |
 | Broken foreign keys | orders reference unknown customers | referential integrity vs published master data | quarantine orphans |
+| Partial export | 30–85% of the day's orders never sent; **every delivered row is valid** | statistical volume check (robust z over the source's own history + a 20% practical floor) | replay the complete export from the upstream archive; if upstream is truncated too → manual review |
 | Healthy batch | none | — | control case: must produce no incident |
 
 ---
@@ -240,15 +241,16 @@ Measured by `make bench` on a 16-core laptop. Full table and machine specs: [doc
 | 100,000 | 343 ms | 291 k rows/s |
 | 1,000,000 | 660 ms | 1.5 M rows/s |
 
-Investigator evaluation (16 labelled cases, rules engine): **16/16** correct categories, **15/15**
-grounded diagnoses, **15/15** correct safety decisions, **12/12** verified recoveries
+Investigator evaluation (19 labelled cases, rules engine): **19/19** correct categories, **18/18**
+grounded diagnoses, **18/18** correct safety decisions, **14/14** verified recoveries
 ([docs/evaluation.md](docs/evaluation.md)). The harness found one real defect in the process:
-lost days re-alerted forever. It was fixed with audited freshness waivers.
+lost days re-alerted forever. It was fixed with audited freshness waivers. Adding partial-export cases
+later exposed a second one: replay verification ignored those waivers and rolled back a correct fix.
 
 AI gateway evaluation (same run): redaction **95% precision / 95% recall** on a labelled corpus with
-hard negatives, **0** redactions on 114 real evidence items, **16/16** injection strings caught with
-**0/1,113** false flags on real log lines, **15/15** identical decisions and fingerprints when
-re-evaluated, and **12/15** cases answered without any model call. This harness also found a real
+hard negatives, **0** redactions on 135 real evidence items, **16/16** injection strings caught with
+**0/1,252** false flags on real log lines, **18/18** identical decisions and fingerprints when
+re-evaluated, and **12/18** cases answered without any model call. This harness also found a real
 defect: fractional digits of a check ratio (`0.0196078431372549`) pass the Luhn test and were
 redacted as a card number. Fixed, with a regression test.
 

@@ -49,6 +49,7 @@ from orbit.services.generator import Profile, file_hash, parse_batch_date
 from orbit.services.incidents import open_incidents_for_failures
 from orbit.services.quality import (
     CheckOutcome,
+    _q,
     compatible_columns,
     define_checks,
     freshness_check,
@@ -56,6 +57,7 @@ from orbit.services.quality import (
     run_row_checks,
     transform_row_count_check,
     validate_schema,
+    volume_check,
 )
 from orbit.services.workspace import Workspace, read_batch
 
@@ -190,6 +192,50 @@ def audit_batch(ws: Workspace, c: Contract, table: pa.Table, batch_id: str,
         con.close()
 
 
+def key_count(c: Contract, table: pa.Table, ws: Workspace | None = None, batch_id: str | None = None) -> int:
+    """New distinct primary keys delivered: the volume measure.
+
+    Duplicates inside the batch and keys already published (re-sent rows) don't count: the
+    uniqueness check reports those, and counting them again would turn one fault into two incidents.
+    """
+    if c.primary_key not in table.column_names:
+        return table.num_rows
+    pk = _q(c.primary_key)
+    con = duckdb.connect()
+    try:
+        con.register("batch", table)
+        published = False
+        if ws is not None:
+            ws.register_clean_views(con, exclude_batch=(c.name, batch_id) if batch_id else None)
+            published = bool(ws.clean_files(c.name))
+        sql = f"SELECT COUNT(DISTINCT {pk}) FROM batch"
+        if published:
+            sql += f" WHERE {pk} IS NULL OR {pk} NOT IN (SELECT {pk} FROM {c.clean_asset})"
+        try:
+            return int(con.execute(sql).fetchone()[0])
+        except duckdb.Error:  # e.g. the key's type drifted and can't be compared with published data
+            return int(con.execute(f"SELECT COUNT(DISTINCT {pk}) FROM batch").fetchone()[0])
+    finally:
+        con.close()
+
+
+def volume_history(session: Session, c: Contract, before: date) -> list[tuple[date, int]]:
+    """Distinct-key counts of earlier batches that were published (or published after remediation), newest first."""
+    rows = session.execute(
+        select(IngestedBatch.business_date, IngestedBatch.key_count).where(
+            IngestedBatch.source == c.name, IngestedBatch.business_date < before,
+            IngestedBatch.status.in_((BatchStatus.PUBLISHED, BatchStatus.REMEDIATED)),
+            IngestedBatch.key_count.is_not(None))
+        .order_by(IngestedBatch.business_date.desc()).limit(c.volume.window if c.volume else 0)).all()
+    return [(d, int(n)) for d, n in rows]
+
+
+def volume_outcome(session: Session, c: Contract, keys: int, bdate: date | None) -> CheckOutcome | None:
+    if not c.volume or bdate is None:
+        return None
+    return volume_check(c, keys, volume_history(session, c, bdate))
+
+
 def conform(c: Contract, table: pa.Table) -> pa.Table:
     """Select contract columns in contract order and cast to contract types."""
     return table.select(c.column_names).cast(c.arrow_schema())
@@ -244,6 +290,10 @@ def _ingest_batch(session: Session, ws: Workspace, c: Contract, h: RunHandle, la
 
     t0 = time.perf_counter()
     outcomes, rejected = audit_batch(ws, c, table, bid)
+    keys = key_count(c, table, ws, bid)
+    vol = volume_outcome(session, c, keys, bdate)
+    if vol is not None:
+        outcomes.append(vol)
     persist_results(session, run, outcomes)
     h.log("INFO", "batch.audited", f"{len(outcomes)} contract checks executed in {(time.perf_counter() - t0) * 1000:.0f} ms",
           passed=run.checks_passed, failed=run.checks_failed, warned=run.checks_warned)
@@ -258,6 +308,7 @@ def _ingest_batch(session: Session, ws: Workspace, c: Contract, h: RunHandle, la
                                status=BatchStatus.HELD, row_count=table.num_rows, run_id=run.id, arrived_at=arrived_at)
         session.add(ledger)
     ledger.content_hash, ledger.row_count, ledger.run_id = content_hash, table.num_rows, run.id
+    ledger.key_count = keys
     ledger.arrived_at, ledger.processed_at = arrived_at, utcnow()
 
     if blocking:
@@ -295,14 +346,22 @@ def _refresh_asset_stats(session: Session, ws: Workspace, c: Contract) -> None:
         clean.last_materialized_at = now
 
 
+def arrived_or_waived(session: Session, c: Contract) -> set[date]:
+    """Business dates that count as delivered: every arrived batch plus human-waived gaps (D9).
+
+    Shared by ingestion and remediation verification so the two can never disagree about a gap.
+    """
+    from orbit.models import FreshnessWaiver
+
+    arrived = {d for (d,) in session.execute(select(IngestedBatch.business_date).where(
+        IngestedBatch.source == c.name, IngestedBatch.business_date.is_not(None)))}
+    return arrived | set(session.scalars(select(FreshnessWaiver.business_date).where(FreshnessWaiver.source == c.name)))
+
+
 def _freshness(session: Session, c: Contract, pid: str, as_of: date, runs: list[PipelineRun],
                trigger: RunTrigger, simulation_id: str | None, profile: Profile) -> list[PipelineRun]:
     batches = session.scalars(select(IngestedBatch).where(IngestedBatch.source == c.name)).all()
-    from orbit.models import FreshnessWaiver
-
-    arrived = {b.business_date for b in batches if b.business_date}
-    # human-acknowledged gaps (see FreshnessWaiver) are expected, not missing
-    arrived |= set(session.scalars(select(FreshnessWaiver.business_date).where(FreshnessWaiver.source == c.name)))
+    arrived = arrived_or_waived(session, c)
     last_ok = max((b for b in batches if b.status != BatchStatus.HELD), key=lambda b: b.business_date or date.min,
                   default=None)
     last = {"batch_id": last_ok.batch_id, "business_date": last_ok.business_date.isoformat(),

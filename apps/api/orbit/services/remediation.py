@@ -58,11 +58,20 @@ from orbit.models import (
 from orbit.services import audit
 from orbit.services.catalog import TRANSFORMS
 from orbit.services.contracts import Contract, get_contract
-from orbit.services.generator import daily_batch_id, file_hash, write_parquet
+from orbit.services.generator import daily_batch_id, file_hash, parse_batch_date, write_parquet
 from orbit.services.incidents import transition
 from orbit.services.lineage import load_graph
 from orbit.services.orchestrator import PLATFORM_LOCK, profile
-from orbit.services.pipelines import audit_batch, conform, new_id, run_ingestion, run_transform
+from orbit.services.pipelines import (
+    arrived_or_waived,
+    audit_batch,
+    conform,
+    key_count,
+    new_id,
+    run_ingestion,
+    run_transform,
+    volume_outcome,
+)
 from orbit.services.quality import CheckOutcome, define_checks, freshness_check, invalid_row_predicate
 from orbit.services.workspace import Workspace, read_batch
 
@@ -110,6 +119,28 @@ def recommend(session: Session, inc: Incident, ws: Workspace | None = None) -> R
     raw_path = ws.batch_file("raw", source, inc.batch_id or "")
     if not inc.batch_id or not raw_path.exists():
         return Recommendation(None, base, "Manual review required", "No held batch is available to remediate.", {})
+
+    if cat == IncidentCategory.VOLUME_ANOMALY:
+        c = get_contract(source)
+        archived = ws.batch_file("archive", source, inc.batch_id)
+        held_keys = key_count(c, read_batch(raw_path), ws, inc.batch_id)
+        feas: dict[str, Any] = {"held_keys": held_keys, "archive_keys": None, "archive_in_range": False}
+        if archived.exists() and file_hash(archived) != file_hash(raw_path):
+            akeys = key_count(c, read_batch(archived), ws, inc.batch_id)
+            vo = volume_outcome(session, c, akeys, inc.business_date)
+            feas.update(archive_keys=akeys, archive_in_range=bool(vo and vo.passed),
+                        expected=vo and [vo.details.get("expected_low"), vo.details.get("expected_high")])
+            if vo and vo.passed:
+                return Recommendation(T.REPLAY_BATCH, {**base, "batch_ids": [inc.batch_id]},
+                                      "Replay the complete export from the upstream archive",
+                                      f"The held batch has {held_keys:,} keys; the upstream archive retains a version with "
+                                      f"{akeys:,}, which is back inside the expected range. Re-delivering it goes through "
+                                      "the normal ingestion path, so every contract check and the volume check run again.",
+                                      feas)
+        return Recommendation(None, base, "Manual review required",
+                              "Rows that were never delivered cannot be reconstructed, and no complete version of this "
+                              "batch is retained upstream. Ask the source owner to re-export it, or, if the volume is "
+                              "genuine (holiday, outage), resolve manually with a note.", feas)
 
     if cat == IncidentCategory.SCHEMA_DRIFT:
         c = get_contract(source)
@@ -349,7 +380,11 @@ def _validate_in_isolation(session: Session, plan: RemediationPlan, inc: Inciden
                 raise RemediationError(f"archived batch {bid} not found upstream")
             iso = work / f"{bid}.parquet"
             shutil.copyfile(src, iso)
-            outcomes, rejected = audit_batch(ws, c, read_batch(iso), bid)
+            iso_table = read_batch(iso)
+            outcomes, rejected = audit_batch(ws, c, iso_table, bid)
+            vo = volume_outcome(session, c, key_count(c, iso_table, ws, bid), parse_batch_date(bid))
+            if vo is not None:
+                outcomes.append(vo)  # a replay must also be back in the expected volume range
             s = _summarise(outcomes)
             ok = ok and not s["blocking_failures"]
             per_batch.append({"batch_id": bid, "rows": pq.ParquetFile(iso).metadata.num_rows,
@@ -612,10 +647,9 @@ def _verify(session: Session, ws: Workspace, plan: RemediationPlan, runs: list) 
         checks.append({"batch_id": bid, **s})
         failures += [f"{bid}: {x}" for x in s["blocking_failures"]]
     if plan.template == T.REPLAY_BATCH:
-        batches = session.scalars(select(IngestedBatch).where(IngestedBatch.source == source)).all()
         as_of = _current_business_date(session) or profile().start
         last = None
-        fo = freshness_check(c, {b.business_date for b in batches if b.business_date}, profile().start, as_of, last)
+        fo = freshness_check(c, arrived_or_waived(session, c), profile().start, as_of, last)
         checks.append({"freshness": fo.message, "passed": fo.passed})
         if not fo.passed:
             failures.append(fo.message)

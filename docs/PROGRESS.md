@@ -11,13 +11,13 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ✅ Incident detection, fingerprint dedupe, explainable severity, evidence capture
 - ✅ Lineage graph + impact propagation (failed / potentially impacted / healthy / unknown)
 - ✅ REST API: 32 endpoints, error envelope, pagination, OpenAPI, read-only mode
-- ✅ Alembic migrations (3 revisions)
+- ✅ Alembic migrations (4 revisions)
 - ✅ Console: Mission Control, Pipelines (+ run detail), Lineage, Incidents (+ workbench), AI Investigator, AI Governance, Chaos Lab, Settings
 
 ## P1: differentiation
 - ✅ Investigator: evidence → rules → optional Ollama (structured output) → grounding → honest labelling
 - ✅ AI gateway: versioned policy (need gate, injection screen, redaction, residency, budget, routing, fingerprint cache), decision ledger + audit, dry run, AI Governance page
-- ✅ Five fault scenarios + healthy control, three intensities each, seeded
+- ✅ Six fault scenarios + healthy control, three intensities each, seeded
 - ✅ Live updates over SSE (resumable, lifetime-capped) with a polling fallback
 - ✅ Isolated remediation validation with row accounting
 
@@ -35,13 +35,13 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ⬜ Public hosting of the showcase (plan in docs/deployment.md)
 - ⬜ Docker images built locally: Docker Desktop was not running during development. The compose file validates, the entrypoint and standalone build were verified outside containers, and CI builds the images.
 - ⬜ LLM path against a real pulled model (tested against a mocked Ollama; no model on the dev machine)
-- ⬜ Statistical volume-anomaly detection (stretch)
+- ✅ Statistical volume-anomaly detection: robust z (median/MAD) on new distinct keys + 20% practical floor, per-contract config, partial-export scenario, archive replay with re-validation, workbench chart
 
 ## Verification log (latest)
-- Backend: 108 tests passing (unit, integration, end-to-end over HTTP), 34 of them for the AI gateway; ruff clean.
+- Backend: 119 tests passing (unit, integration, end-to-end over HTTP), 34 of them for the AI gateway; ruff clean.
 - Frontend: eslint clean, `tsc --noEmit` clean, `next build` (standalone) succeeds.
 - Browser E2E (`apps/web/e2e/demo-flow.mjs`): Chaos Lab → investigate → validate → approve → execute → RESOLVED, with server state confirmed and no console errors.
 - Browser E2E (`apps/web/e2e/guided-demo.mjs`): one click runs the guided demo; it pauses for approval, then resolves (~26 s), with server state confirmed and no console errors.
 - Browser E2E (`apps/web/e2e/governance.mjs`): the AI Governance page renders the real ledger, shows the remote model blocked by residency, and a dry run returns a trace while writing nothing.
-- Benchmarks: 10k / 100k / 1M orders measured. Evaluation: 16/16 detection, 15/15 grounded, 15/15 decisions, 12/12 recoveries.
-- AI gateway evaluation: redaction 21/22 precision, 21/22 recall (labelled corpus), 0 redactions on 114 real evidence items, 16/16 injection strings, 0/1113 false flags, 15/15 reproducible decisions.
+- Benchmarks: 10k / 100k / 1M orders measured. Evaluation: 19/19 detection, 18/18 grounded, 18/18 decisions, 14/14 recoveries.
+- AI gateway evaluation: redaction 21/22 precision, 21/22 recall (labelled corpus), 0 redactions on 135 real evidence items, 16/16 injection strings, 0/1252 false flags, 18/18 reproducible decisions.

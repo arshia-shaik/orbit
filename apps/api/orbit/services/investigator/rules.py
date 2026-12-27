@@ -114,6 +114,29 @@ def diagnose(category: str, asset_id: str, evidence: list[IncidentEvidence], rec
             missing_info.append("Whether the upstream system can re-export the missing date")
         risks += ["Daily revenue for the missing date reads as zero in the executive dashboard"]
         confidence = "high"
+    elif cat == C.VOLUME_ANOMALY:
+        p = primary
+        hist = p.get("history") or []
+        drop = p.get("direction") == "drop"
+        summary = (f"{asset_id} received {p.get('observed_keys', '?'):,} distinct keys against a median of "
+                   f"{p.get('median', 0):,.0f} over the last {len(hist)} published batches "
+                   f"({p.get('relative_change', 0):+.0%}, robust z {p.get('robust_z', 0):+.1f}).")
+        root = ((f"The batch is a statistical outlier for this source (expected {p.get('expected_low', '?'):,}–"
+                 f"{p.get('expected_high', '?'):,} keys). Every delivered row passed the row-level contract checks, so "
+                 "the rows themselves are valid: the problem is what is missing (or extra). "
+                 + ("This pattern is consistent with a partial or truncated export upstream."
+                    if drop else "This pattern is consistent with a duplicated or widened export upstream."))
+                + regression)
+        f = feas[0].payload if feas else {}
+        if f.get("archive_keys") is not None:
+            root += (f" The upstream archive holds a version of this batch with {f['archive_keys']:,} keys"
+                     + (", which is within the expected range." if f.get("archive_in_range") else ", which is also out of range."))
+        else:
+            missing_info.append("Whether the source system can re-export the complete batch")
+        missing_info.append("Whether the business date had a genuine reason for unusual volume (holiday, outage, promotion)")
+        risks += ["Publishing a partial batch would understate the day's orders and revenue in every downstream model"
+                  if drop else "Publishing an inflated batch would overstate downstream totals"]
+        confidence = "medium"  # the statistics establish *that* volume is wrong, not *why*
     else:
         summary = f"{category} on {asset_id}."
         root = "; ".join(e.title for e in checks) or "Insufficient evidence."

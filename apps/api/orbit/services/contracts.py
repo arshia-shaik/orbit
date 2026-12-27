@@ -73,6 +73,22 @@ class FreshnessSpec(BaseModel):
     max_lag_days: int = 0
 
 
+class VolumeSpec(BaseModel):
+    """Statistical volume check: distinct primary keys delivered vs the source's own published history.
+
+    A batch is anomalous only when it is *both* statistically unusual (robust z-score over a
+    median/MAD baseline above ``z_threshold``) *and* practically large (relative change of at
+    least ``min_relative_change``). The second condition keeps a near-constant history from
+    flagging a one-row wobble.
+    """
+
+    window: int = Field(default=14, ge=3)
+    min_history: int = Field(default=5, ge=3)
+    z_threshold: float = Field(default=3.5, gt=0)
+    min_relative_change: float = Field(default=0.2, ge=0, lt=1)
+    severity: Literal["blocking", "warn"] = "blocking"
+
+
 class Contract(BaseModel):
     name: str
     version: int
@@ -83,6 +99,7 @@ class Contract(BaseModel):
     columns: list[ColumnSpec]
     foreign_keys: list[ForeignKeySpec] = []
     freshness: FreshnessSpec | None = None
+    volume: VolumeSpec | None = None
 
     @field_validator("columns")
     @classmethod

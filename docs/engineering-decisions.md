@@ -102,7 +102,21 @@ Categorical palettes were checked with a CVD and contrast validator against the 
 surface in both themes. Status colours are never used as series colours, and always carry an icon
 and a label. See [design-system.md](design-system.md).
 
+## D16. Volume anomalies: robust statistics with a practical floor, on new keys
+Mean and standard deviation are dragged by the very outliers you want to catch, so the baseline is
+median/MAD over the source's own published history. A z-score alone fails on near-constant series
+(the synthetic sources' MAD is 0), and on real data it fires on statistically "unusual" but trivial
+changes. So an anomaly must be both statistically and practically significant (≥ 20%, per contract).
+The count is *new distinct keys*, because duplicates and replays already have their own check.
+The evaluation proves the point: no other scenario, including the one that re-sends 150 rows, raises
+a second, volume, incident. Trade-off: no day-of-week seasonality yet. That would need per-weekday
+baselines and more history than a 14-day sandbox has.
+
 ## Bugs found by verification (kept for the record)
+* **Replay verification ignored freshness waivers.** A `REPLAY_BATCH` after a human-waived lost day failed
+  verification because it rebuilt the set of delivered dates without the waivers, then rolled back a correct fix.
+  Found when the evaluation ran partial-export replays after the unrecoverable missing-batch case. Ingestion and
+  verification now share `pipelines.arrived_or_waived` (regression test included).
 * **Card-number redaction fired on check ratios.** The gateway evaluation scanned real incident evidence
   and found 5 "card numbers". They were the fractional digits of `0.0196078431372549`, which pass the Luhn
   check. The detector now refuses digits that belong to a decimal number. The value is kept in the labelled corpus

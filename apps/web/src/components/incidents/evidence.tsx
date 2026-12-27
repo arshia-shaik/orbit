@@ -122,6 +122,12 @@ function FailedCheck({ p }: { p: Record<string, any> }) {
             <Metric label="Missing date" value={(p.missing_business_dates as string[]).map(bizDate).join(", ")} tone="critical" />
             <Metric label="Last arrival" value={bizDate(p.latest_business_date)} />
           </>
+        ) : p.check_type === "VOLUME" ? (
+          <>
+            <Metric label="New distinct keys" value={num(p.observed_keys)} tone="critical" />
+            <Metric label={`Median of ${(p.history ?? []).length}`} value={num(Math.round(p.median))} />
+            <Metric label="Change · robust z" value={`${p.relative_change > 0 ? "+" : ""}${Math.round(p.relative_change * 100)}% · ${p.robust_z > 0 ? "+" : ""}${Number(p.robust_z).toFixed(1)}`} tone="critical" />
+          </>
         ) : p.check_type === "SCHEMA" ? (
           <Metric label="Contract violations" value={num(p.observed_value)} tone="critical" />
         ) : (
@@ -130,8 +136,9 @@ function FailedCheck({ p }: { p: Record<string, any> }) {
             <Metric label="Of batch" value={rate != null ? pct(rate, 2) : "—"} />
           </>
         )}
-        <Metric label="Rows in batch" value={num(p.total_rows || null)} />
+        {p.check_type !== "VOLUME" && <Metric label="Rows in batch" value={num(p.total_rows || null)} />}
       </div>
+      {p.check_type === "VOLUME" && p.history?.length > 0 && <VolumeChart p={p} />}
       {p.duplicate_keys_within_batch !== undefined && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Metric label="Dup keys in batch" value={num(p.duplicate_keys_within_batch)} />
@@ -154,6 +161,39 @@ function FailedCheck({ p }: { p: Record<string, any> }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** History bars (oldest → newest), the expected band, and the held batch: all from the check's own payload. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function VolumeChart({ p }: { p: Record<string, any> }) {
+  const hist = [...(p.history as { business_date: string; keys: number }[])].reverse();
+  const values = [...hist.map((h) => h.keys), p.observed_keys, p.expected_high];
+  const max = Math.max(...values) * 1.08 || 1;
+  const W = 100 / (hist.length + 1);
+  const y = (v: number) => 100 - (v / max) * 100;
+  return (
+    <figure className="rounded-lg border border-border bg-surface-2/60 p-3">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-28 w-full" role="img"
+        aria-label={`Distinct keys per published batch; this batch ${p.observed_keys} against an expected ${p.expected_low} to ${p.expected_high}`}>
+        <rect x="0" width="100" y={y(p.expected_high)} height={Math.max(0.5, y(p.expected_low) - y(p.expected_high))}
+          fill="var(--good)" opacity="0.10" />
+        <line x1="0" x2="100" y1={y(p.median)} y2={y(p.median)} stroke="var(--good)" strokeWidth="0.6" strokeDasharray="1.5 1.5" vectorEffect="non-scaling-stroke" />
+        {hist.map((h, i) => (
+          <rect key={h.business_date} x={i * W + W * 0.18} width={W * 0.64} y={y(h.keys)} height={100 - y(h.keys)} rx="0.6"
+            fill="var(--muted)" opacity="0.55"><title>{`${bizDate(h.business_date)}: ${num(h.keys)} keys`}</title></rect>
+        ))}
+        <rect x={hist.length * W + W * 0.18} width={W * 0.64} y={y(p.observed_keys)} height={100 - y(p.observed_keys)} rx="0.6"
+          fill="var(--critical)"><title>{`This batch: ${num(p.observed_keys)} keys`}</title></rect>
+      </svg>
+      <figcaption className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-good/25" />expected {num(p.expected_low)}–{num(p.expected_high)}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-px w-3 border-t border-dashed border-good" />median {num(Math.round(p.median))}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-muted/60" />published history</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-critical" />this batch (held)</span>
+        <span className="ml-auto text-faint">anomalous only if |z| &gt; {p.z_threshold} and change ≥ {Math.round(p.min_relative_change * 100)}%</span>
+      </figcaption>
+    </figure>
   );
 }
 

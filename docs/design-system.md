@@ -59,6 +59,8 @@ High → serious, Medium → warning, Low → neutral.
 
 * **Gate chain (AI Governance).** Ten gates in order, each counting how many decisions passed it and how many it stopped. A gate that stopped requests glows in its verdict colour (accent for a cost-saving skip, critical for a deny or failure), and outcome chips sum the ledger. The decision trace beside the ledger is a vertical stepper; gates after the stopping point render dashed as "not reached", so a trace never implies a check ran when it didn't.
 
+* **Volume evidence chart.** For a volume anomaly, the failed-check evidence shows the source's published history as neutral bars, the expected range as a faint good-tone band, a dashed median and the held batch in critical, all read from the check's own payload. The caption states the decision rule (|z| > 3.5 and ≥ 20% change), so the chart explains why it fired.
+
 ## Responsive rules
 * Dense tables (incidents, pipelines) switch to a card list below `md` (768 px) instead of scrolling sideways. Status, severity and the recent-run strip stay visible on a phone.
 * The lineage minimap is hidden below `md`, where it would cover the graph.

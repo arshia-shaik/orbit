@@ -133,6 +133,19 @@ Uniqueness is the subtle one. It distinguishes:
 Every outcome carries the observed value, threshold, failing-row count and a sanitised sample of
 offending records. That becomes incident evidence.
 
+**Volume** is the one statistical check, enabled per contract with a `volume:` block (orders and
+payments). It catches what row-level checks can't: a partial export where every delivered row is valid.
+* The measure is **new distinct primary keys** (`pipelines.key_count`). Duplicates inside the batch and keys already
+  published are excluded, since the uniqueness check already reports them. Counting them twice would turn one fault into two incidents.
+* The baseline is the source's own history: `key_count` of the last `window` (14) **published or remediated** batches
+  from `ingested_batches`. Held batches never pollute it, and nothing is evaluated until `min_history` (5) exist.
+* σ̂ = 1.4826·MAD, falling back to 1.2533·mean absolute deviation when MAD is 0 and floored at one key; z = (x − median) / σ̂.
+* The batch fails only if |z| > 3.5 (Iglewicz–Hoaglin) **and** |Δ| / median ≥ 20%. The synthetic sources deliver an almost
+  constant 714 orders a day (MAD = 0), so without the practical floor a one-row wobble would page someone.
+* The evidence stores the median, MAD, z, expected range and the full history window, and the workbench charts them.
+  A partial export is replayed from the upstream archive only if the archived version is itself back in range;
+  the replay is re-validated, volume check included.
+
 ### 2.6 Transformations
 
 Four SQL files in `pipelines/transformations/` run in DuckDB over `<source>_clean` views. Each
