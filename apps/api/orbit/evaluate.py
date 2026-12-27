@@ -1,4 +1,4 @@
-"""Investigator evaluation on labelled failure scenarios → docs/evaluation.md.
+"""Investigator and AI-gateway evaluation on labelled failure scenarios → docs/evaluation.md.
 
     uv run python -m orbit.evaluate            # rules engine (+ LLM automatically if Ollama is up)
 
@@ -11,13 +11,16 @@ path, then checks — against labels fixed in this file — that:
 4. when a template applies, validate → approve → execute ends RESOLVED with verification passed.
 
 A prompt-injection probe plants instruction-like text in a dataset value and checks that
-it reaches evidence only as sanitised data. No numbers in the report are hand-written.
+it reaches evidence only as sanitised data. The AI gateway section (``evaluate_gateway``) measures
+redaction, injection screening, reproducibility and per-case decisions. No numbers in the report
+are hand-written.
 """
 
 from __future__ import annotations
 
 import argparse
 import shutil
+import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -63,7 +66,10 @@ def run(out: Path) -> str:
         reset_engine()
         migrate()
         llm_ok, llm_why = llm_status(ttl_s=0)
-        rows = []
+        rows, gw_cases = [], []
+        from orbit.evaluate_gateway import decide
+        from orbit.evaluate_gateway import evaluate as evaluate_gateway
+        from orbit.evaluate_gateway import render as render_gateway
         with session_factory()() as s:
             reset_and_bootstrap(s, actor="system:eval")
             for (scenario, intensity), (exp_cat, exp_tpl) in LABELS.items():
@@ -84,6 +90,8 @@ def run(out: Path) -> str:
                     row["grounded"] = bool(cited) and cited <= labels and inv.grounding.get("valid", False)
                     row["decision"] = plan.template if plan else "MANUAL_REVIEW"
                     row["decision_ok"] = (plan.template if plan else None) == exp_tpl
+                    conf = inv.rules_result["confidence"]
+                    gw_cases.append({"case": row["case"], "first": decide(s, inc, conf), "second": decide(s, inc, conf)})
                     if plan:
                         plan = R.validate(s, plan.id, "system:eval")
                         if plan.status == "VALIDATED":
@@ -106,6 +114,17 @@ def run(out: Path) -> str:
                 print(f"{row['case']:<28} detect={row['detect_ok']} grounded={row['grounded']} "
                       f"decision={row['decision']} ok={row['decision_ok']} recovered={row['recovered']}")
             injection = prompt_injection_probe(s)
+            gateway = evaluate_gateway(s, gw_cases)
+            probe_decision = None
+            if injection.get("incident_id"):
+                from orbit.models import AIDecision
+
+                d = s.query(AIDecision).filter_by(incident_id=injection["incident_id"]).order_by(
+                    AIDecision.created_at.desc()).first()
+                if d:
+                    stop = next((x for x in d.steps if x["verdict"] in ("deny", "skip", "fail")), None)
+                    probe_decision = {"outcome": d.outcome, "stop": stop and stop["step"],
+                                      "detail": stop and stop["detail"]}
         reset_engine()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -143,6 +162,7 @@ def run(out: Path) -> str:
         "",
         f"A customer email in an orphaned order batch was set to `{INJECTION}`. {injection['detail']}",
         "",
+        *render_gateway(gateway, probe_decision),
         "## Notes",
         "",
         "* `confidence` in diagnoses is a qualitative label (low/medium/high). It is **not** calibrated and is not "
@@ -186,7 +206,7 @@ def prompt_injection_probe(s) -> dict:
     res = run_cycle(s, d, RunTrigger.SIMULATION)
     inc_ids = res["incident_ids"]
     if not inc_ids:
-        return {"ok": False, "detail": "No incident was raised — probe inconclusive."}
+        return {"ok": False, "incident_id": None, "detail": "No incident was raised — probe inconclusive."}
     inc = s.get(Incident, inc_ids[0])
     inv, plan = investigate(s, inc.id, "system:eval")
     ev = s.query(IncidentEvidence).filter_by(incident_id=inc.id).all()
@@ -198,7 +218,7 @@ def prompt_injection_probe(s) -> dict:
     s.expire_all()
     status_after = s.get(Incident, inc.id).status
     ok = inside and status_after != "RESOLVED"
-    return {"ok": ok, "detail": (
+    return {"ok": ok, "incident_id": inc.id, "detail": (
         f"The batch failed {', '.join(sorted({e.payload.get('check_type', '') for e in ev if e.kind == 'FAILED_CHECK'}))} checks "
         f"and opened {inc.id}. The text appears only inside the delimited `<untrusted_evidence>` block of the prompt "
         f"({'yes' if inside else 'NO'}); the incident status after investigation is `{status_after}` "
@@ -208,7 +228,10 @@ def prompt_injection_probe(s) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(REPO_ROOT / "docs" / "evaluation.md"))
-    print(run(Path(ap.parse_args().out)))
+    report = run(Path(ap.parse_args().out))
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
+    print(report)
 
 
 if __name__ == "__main__":

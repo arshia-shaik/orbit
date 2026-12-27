@@ -38,9 +38,10 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ⬜ Statistical volume-anomaly detection (stretch)
 
 ## Verification log (latest)
-- Backend: 107 tests passing (unit, integration, end-to-end over HTTP), 34 of them for the AI gateway; ruff clean.
+- Backend: 108 tests passing (unit, integration, end-to-end over HTTP), 34 of them for the AI gateway; ruff clean.
 - Frontend: eslint clean, `tsc --noEmit` clean, `next build` (standalone) succeeds.
 - Browser E2E (`apps/web/e2e/demo-flow.mjs`): Chaos Lab → investigate → validate → approve → execute → RESOLVED, with server state confirmed and no console errors.
 - Browser E2E (`apps/web/e2e/guided-demo.mjs`): one click runs the guided demo; it pauses for approval, then resolves (~26 s), with server state confirmed and no console errors.
 - Browser E2E (`apps/web/e2e/governance.mjs`): the AI Governance page renders the real ledger, shows the remote model blocked by residency, and a dry run returns a trace while writing nothing.
 - Benchmarks: 10k / 100k / 1M orders measured. Evaluation: 16/16 detection, 15/15 grounded, 15/15 decisions, 12/12 recoveries.
+- AI gateway evaluation: redaction 21/22 precision, 21/22 recall (labelled corpus), 0 redactions on 114 real evidence items, 16/16 injection strings, 0/1113 false flags, 15/15 reproducible decisions.

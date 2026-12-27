@@ -245,6 +245,13 @@ grounded diagnoses, **15/15** correct safety decisions, **12/12** verified recov
 ([docs/evaluation.md](docs/evaluation.md)). The harness found one real defect in the process:
 lost days re-alerted forever. It was fixed with audited freshness waivers.
 
+AI gateway evaluation (same run): redaction **95% precision / 95% recall** on a labelled corpus with
+hard negatives, **0** redactions on 114 real evidence items, **16/16** injection strings caught with
+**0/1,113** false flags on real log lines, **15/15** identical decisions and fingerprints when
+re-evaluated, and **12/15** cases answered without any model call. This harness also found a real
+defect: fractional digits of a check ratio (`0.0196078431372549`) pass the Luhn test and were
+redacted as a card number. Fixed, with a regression test.
+
 ## Deployment
 
 * **Mode A (local, full system):** `make dev` or `docker compose up`. Live ingestion, chaos, investigation and remediation.

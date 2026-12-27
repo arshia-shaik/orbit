@@ -103,6 +103,10 @@ surface in both themes. Status colours are never used as series colours, and alw
 and a label. See [design-system.md](design-system.md).
 
 ## Bugs found by verification (kept for the record)
+* **Card-number redaction fired on check ratios.** The gateway evaluation scanned real incident evidence
+  and found 5 "card numbers". They were the fractional digits of `0.0196078431372549`, which pass the Luhn
+  check. The detector now refuses digits that belong to a decimal number. The value is kept in the labelled corpus
+  and in a unit test.
 * `SUM(boolean)` in SQLAlchemy is typed Boolean, so pass rates collapsed to `1/N`. Found by looking at the UI; fixed with an explicit integer cast, plus a regression test.
 * DuckDB 2 refuses new work while a result is open (`fetchone()` without a full fetch). Found when the retry path kicked in; that also proved retries are tracked as separate runs.
 * A browser test's assertion matched a static label ("Resolved" in the stepper) and passed too early. It was tightened to check the server-written resolution note and the API state.

@@ -38,6 +38,12 @@ def test_ordinary_pipeline_evidence_is_never_mangled():
     assert r.counts == {} and r.text == text
 
 
+def test_decimal_fractions_are_not_card_numbers():
+    """Regression found by the evaluation: these fractional digits pass the Luhn check."""
+    text = '"observed_value": 0.0196078431372549, "big": 1234567890123.5'
+    assert redact(text, ALL).counts == {}
+
+
 def test_card_numbers_require_a_valid_luhn_checksum():
     assert redact("4111 1111 1111 1112", ["payment_card"]).counts == {}
 
