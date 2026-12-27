@@ -55,6 +55,15 @@ High → serious, Medium → warning, Low → neutral.
 * **Guided demo dock.** A floating narrator showing an 8-segment progress bar, the step title and what is actually happening. It turns amber and waits at human approval, then shows end-to-end time, detection latency and rows accounted, all read from API responses.
 * **Architecture diagram.** Two lanes (data plane / control plane) with the *held* path (critical, dashed) and the *approved fix* path (good, dashed). Dashes on data-plane edges travel downstream. Selecting a node shows its guarantees and source files.
 
+* **Incident posture strip.** Above the incident table: open, critical + high open, resolved, median time to resolve (detected → verified fix) and median detection latency. It is computed in the browser from the persisted incident records (the API's 200-row page; the caption says when that is a sample), so it adds no new metric source.
+
+## Responsive rules
+* Dense tables (incidents, pipelines) switch to a card list below `md` (768 px) instead of scrolling sideways. Status, severity and the recent-run strip stay visible on a phone.
+* The lineage minimap is hidden below `md`, where it would cover the graph.
+
+## Copy rules
+* A page description is one sentence that says what the page is for. Mechanism detail lives in the page itself (cards, tooltips, the Architecture page) and in `docs/`.
+
 ## Interaction patterns
 * Server-computed `allowed_actions` drive the incident action bar; buttons never offer refused actions.
 * Every destructive or authorising action (approve, reject, resolve, reset) opens a dialog that records a justification.
