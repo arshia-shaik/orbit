@@ -27,7 +27,6 @@ export function AutopilotDock() {
         >
           <div className={cn("relative overflow-hidden rounded-2xl border bg-surface/95 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)] backdrop-blur-xl",
             a.status === "awaiting-approval" ? "border-warning/50" : a.status === "error" ? "border-critical/50" : a.status === "done" ? "border-good/40" : "border-border-strong")}>
-            <div className="pointer-events-none absolute -top-24 left-1/2 h-40 w-[70%] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" aria-hidden />
 
             {/* progress */}
             <div className="relative flex gap-1 px-4 pt-3.5">
@@ -78,7 +77,7 @@ export function AutopilotDock() {
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {a.status === "awaiting-approval" && (
-                    <Button variant="primary" size="sm" onClick={a.approve} className="shadow-[0_0_24px_-4px_var(--accent)]">
+                    <Button variant="primary" size="sm" onClick={a.approve}>
                       <ShieldCheck className="h-3.5 w-3.5" /> Approve &amp; execute
                     </Button>
                   )}

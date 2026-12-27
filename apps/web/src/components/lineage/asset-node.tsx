@@ -34,17 +34,17 @@ export const AssetNode = memo(function AssetNode({ data, selected }: NodeProps &
     <div
       className={cn(
         "group relative h-[62px] w-[184px] overflow-hidden rounded-xl border transition-all duration-200 hover:-translate-y-0.5",
-        selected ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent),0_0_28px_-4px_var(--accent)]"
-          : status === "FAILED" ? "border-critical/70 shadow-[0_0_26px_-6px_var(--critical)]"
-          : status === "POTENTIALLY_IMPACTED" ? "border-warning/50 shadow-[0_0_20px_-8px_var(--warning)]" : "border-border-strong",
+        selected ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
+          : status === "FAILED" ? "border-critical/70"
+          : status === "POTENTIALLY_IMPACTED" ? "border-warning/50" : "border-border-strong",
         data.emphasis === "dim" && "opacity-25 saturate-50",
         ring,
         data.asset_type === "TRANSFORMATION" && "border-dashed",
       )}
     >
       <span className="absolute inset-0" aria-hidden
-        style={{ background: `linear-gradient(135deg, color-mix(in oklab, ${toneVar[h.tone]} ${status === "HEALTHY" ? 5 : 14}%, var(--surface)), var(--surface) 65%)` }} />
-      <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: toneVar[h.tone], boxShadow: `0 0 10px ${toneVar[h.tone]}` }} aria-hidden />
+        style={{ background: status === "HEALTHY" ? "var(--surface)" : `color-mix(in oklab, ${toneVar[h.tone]} 7%, var(--surface))` }} />
+      <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: toneVar[h.tone] }} aria-hidden />
       {status === "FAILED" && <span className="absolute inset-0 animate-pulse bg-critical/[0.06]" aria-hidden />}
       <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--axis)]" />
       <Handle type="source" position={Position.Bottom} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--axis)]" />

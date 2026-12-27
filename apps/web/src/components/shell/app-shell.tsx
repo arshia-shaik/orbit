@@ -90,7 +90,7 @@ function Sidebar({ className, onClose }: { className?: string; onClose?: () => v
   const { data: overview } = useQuery({ queryKey: ["overview", "14d"], queryFn: () => api.overview("14d") });
   const active = overview?.kpis.active_incidents ?? 0;
   return (
-    <aside className={cn("w-[240px] shrink-0 flex-col border-r border-border bg-[var(--glass)] backdrop-blur-2xl", className)}>
+    <aside className={cn("w-[240px] shrink-0 flex-col border-r border-border bg-surface", className)}>
       <div className="flex h-16 items-center gap-3 px-4">
         <div className="relative">
           <div className="absolute inset-0 rounded-xl bg-accent/40 blur-lg" aria-hidden />
@@ -114,10 +114,10 @@ function Sidebar({ className, onClose }: { className?: string; onClose?: () => v
           return (
             <Link key={href} href={href} aria-current={on ? "page" : undefined}
               className={cn("group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-all",
-                on ? "bg-[linear-gradient(90deg,color-mix(in_oklab,var(--accent)_16%,transparent),color-mix(in_oklab,var(--accent)_3%,transparent))] text-text shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent)_22%,transparent)_inset]"
+                on ? "bg-accent/10 text-text"
                   : "text-muted hover:bg-surface-3/60 hover:text-text")}>
-              {on && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r bg-accent shadow-[0_0_12px_2px_var(--accent)]" />}
-              <Icon className={cn("h-4 w-4 transition-colors", on ? "text-accent drop-shadow-[0_0_6px_var(--accent)]" : "text-faint group-hover:text-text-2")} />
+              {on && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r bg-accent" />}
+              <Icon className={cn("h-4 w-4 transition-colors", on ? "text-accent" : "text-faint group-hover:text-text-2")} />
               {label}
               {href === "/incidents" && active > 0 && (
                 <span className="ml-auto rounded-md bg-critical/15 px-1.5 py-0.5 text-[10px] font-semibold text-critical tabular">{active}</span>

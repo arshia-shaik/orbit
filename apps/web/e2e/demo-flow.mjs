@@ -32,6 +32,8 @@ await page.goto(`${BASE}/chaos`, { waitUntil: "domcontentloaded" });
 await waitText("Duplicate orders");
 await clickText("button", "Duplicate orders");
 await clickText("button[role=radio]", "Medium");
+// Chaos Lab preselects the last-run scenario; make sure our selection took effect (clicks before hydration are lost)
+await waitText("3% exact duplicates");
 await clickText("button", "Run simulation");
 step("simulation started from Chaos Lab");
 await waitText("Detection complete");

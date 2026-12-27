@@ -3,21 +3,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ design tokens
-   Dark-first. Chart colours are validated (CVD + contrast) against --surface in each
+   Light by default (dark is a toggle). Chart colours are validated (CVD + contrast) against --surface in each
    mode — see docs/design-system.md. Status colours are fixed and always paired with
    an icon + label; they are never used as series colours. */
 :root {
-  --bg: #f4f6fa;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-2: #f7f9fc;
-  --surface-3: #eef2f7;
-  --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
+  --surface-2: #f8f9fb;
+  --surface-3: #f0f2f5;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
   --text: #0b1220;
   --text-2: #3d4b60;
   --muted: #66768d;
   --faint: #93a1b5;
-  --accent: #0e9f91;
+  --accent: #0b8579;
+  --on-accent: #ffffff;
   --accent-2: #3e63dd;
   --accent-soft: rgba(14, 159, 145, 0.1);
   --grid: #e8ecf2;
@@ -32,13 +33,13 @@
   --serious: #d4622f;
   --critical: #d03b3b;
   --neutral: #66768d;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.14);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   --hairline-hi: rgba(15, 23, 42, 0.14);
   --hairline-lo: rgba(15, 23, 42, 0.05);
   --glass: rgba(255, 255, 255, 0.78);
-  --aurora-1: rgba(14, 159, 145, 0.10);
-  --aurora-2: rgba(62, 99, 221, 0.10);
-  --aurora-3: rgba(124, 79, 214, 0.05);
+  --aurora-1: transparent;
+  --aurora-2: transparent;
+  --aurora-3: transparent;
 }
 
 .dark {
@@ -51,9 +52,10 @@
   --hairline-hi: rgba(255, 255, 255, 0.13);
   --hairline-lo: rgba(255, 255, 255, 0.025);
   --glass: rgba(12, 18, 34, 0.66);
-  --aurora-1: rgba(54, 214, 198, 0.13);
-  --aurora-2: rgba(108, 142, 255, 0.16);
-  --aurora-3: rgba(167, 100, 230, 0.08);
+  --aurora-1: rgba(54, 214, 198, 0.05);
+  --aurora-2: rgba(108, 142, 255, 0.06);
+  --aurora-3: transparent;
+  --on-accent: #03201c;
   --text: #f4f7fc;
   --text-2: #c4cfdd;
   --muted: #93a4ba;
@@ -109,43 +111,18 @@
 }
 
 html, body { background-color: var(--bg); color: var(--text); }
-/* aurora backdrop: three soft light sources behind everything */
-body {
-  background-image:
-    radial-gradient(900px 520px at 8% -8%, var(--aurora-1), transparent 62%),
-    radial-gradient(1000px 600px at 92% -12%, var(--aurora-2), transparent 60%),
-    radial-gradient(800px 600px at 60% 110%, var(--aurora-3), transparent 60%);
-  background-attachment: fixed;
-}
 .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
 
-/* glass surface: translucent fill, light-catching 1px gradient edge, cursor spotlight */
+/* card surface: solid fill and a fine border. No blur, no spotlight: calm and legible */
 .glass {
+  border-color: var(--border);
   position: relative;
   isolation: isolate;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--glass) 100%, white 1.5%), var(--glass));
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  border-color: transparent !important;
+  background: var(--surface);
 }
-.glass::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: -1;
-  background: linear-gradient(165deg, var(--hairline-hi), var(--hairline-lo) 38%, var(--hairline-lo) 70%, color-mix(in oklab, var(--hairline-hi) 60%, transparent));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
-.glass::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
-  background: radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), color-mix(in oklab, var(--accent) 7%, transparent), transparent 42%);
-  opacity: 0; transition: opacity 300ms ease;
-}
-.glass:hover::after { opacity: 1; }
 
-/* gradient ink for display headings */
-.ink-gradient {
-  background: linear-gradient(180deg, var(--text) 30%, color-mix(in oklab, var(--text) 62%, var(--accent-2)));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+/* display headings use plain ink */
+.ink-gradient { color: var(--text); }
 body { font-feature-settings: "cv11", "ss01"; }
 ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
 
@@ -180,13 +157,7 @@ body { font-feature-settings: "cv11", "ss01"; }
 
 
 /* Mission Control hero: faint engineering grid that fades out to the right/bottom */
-.hero-grid {
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--text) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--text) 4%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 60% 80% at 75% 50%, black 0%, transparent 70%);
-}
+.hero-grid { display: none; }
 
 /* stage connector in the flow map: a dashed line whose dashes travel downstream */
 .flow-line {

@@ -24,9 +24,8 @@ export function PlatformHero({ overview }: { overview?: Overview }) {
   const k = overview?.kpis;
   const severe = k ? k.active_by_severity.CRITICAL + k.active_by_severity.HIGH : 0;
   const tone = !k ? "accent" : severe ? "critical" : k.active_incidents ? "warning" : "good";
-  const glow = tone === "good" ? "accent" : tone;
   const headline = !k ? "Checking your data…"
-    : k.active_incidents === 0 ? <>Your data is <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">healthy</span></>
+    : k.active_incidents === 0 ? <>Your data is <span className="text-good">healthy</span></>
     : <>{k.active_incidents} problem{k.active_incidents === 1 ? "" : "s"} <span className={severe ? "text-critical" : "text-warning"}>need{k.active_incidents === 1 ? "s" : ""} your attention</span></>;
   const nodes = lineage.data?.nodes;
   const failedAsset = nodes?.find((n) => n.health?.status === "FAILED");
@@ -34,10 +33,7 @@ export function PlatformHero({ overview }: { overview?: Overview }) {
   const openIncident = overview?.recent_incidents.find((i) => i.status !== "RESOLVED");
 
   return (
-    <section className="glass relative overflow-hidden rounded-3xl border shadow-card" aria-label="Platform status">
-      <div className="pointer-events-none absolute -left-32 -top-40 h-[420px] w-[420px] rounded-full opacity-20 blur-[100px] transition-colors duration-1000"
-        style={{ background: `var(--${glow})` }} aria-hidden />
-      <div className="pointer-events-none absolute -bottom-40 right-10 h-[380px] w-[380px] rounded-full bg-accent-2 opacity-[0.12] blur-[100px]" aria-hidden />
+    <section className="glass relative overflow-hidden rounded-2xl border border-border shadow-card" aria-label="Platform status">
       <div className="pointer-events-none absolute inset-0 hero-grid" aria-hidden />
 
       <div className="relative grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
@@ -45,7 +41,7 @@ export function PlatformHero({ overview }: { overview?: Overview }) {
           <div className="inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-surface-2/60 px-3 py-1 backdrop-blur">
             <span className="relative flex h-2 w-2">
               {tone !== "good" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-70" style={{ background: `var(--${tone})` }} />}
-              <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: `var(--${tone})`, boxShadow: `0 0 10px var(--${tone})` }} />
+              <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: `var(--${tone})` }} />
             </span>
             <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-2">Live status</span>
           </div>

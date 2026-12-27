@@ -29,6 +29,9 @@ const snap = async (name) => shots && page.screenshot({ path: `${shots}/${name}.
 await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
 await page.waitForSelector("svg.orbit", { timeout: 60_000 }); // client-rendered → hydrated
 await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => b.innerText.includes("Watch a recovery") && !b.disabled));
+const api = process.env.ORBIT_API_URL ?? "http://localhost:8000";
+const newest = async () => (await (await fetch(`${api}/api/incidents?page_size=1`)).json()).items[0]?.id ?? null;
+const before = await newest();
 await click("Watch a recovery");
 step("guided demo started");
 for (const s of ["Detect & open an incident", "Trace downstream impact", "Investigate with evidence", "Validate the fix in isolation"]) {
@@ -44,8 +47,10 @@ await waitText("Back to green", 120_000);
 step("recovered");
 await snap("guided-done");
 
-const id = await page.evaluate(() => document.querySelector('a[href^="/incidents/INC-"]')?.getAttribute("href"));
-const final = await (await fetch(`${API}/api${id}`)).json();
+// the demo's incident is the one it created: the newest incident, which must differ from the one before the run
+const created = await newest();
+if (!created || created === before) throw new Error("the guided demo did not create an incident");
+const final = await (await fetch(`${api}/api/incidents/${created}`)).json();
 if (final.incident.status !== "RESOLVED" || final.plans[0].execution?.verification?.passed !== true) {
   throw new Error(`expected RESOLVED + verified, got ${final.incident.status}`);
 }

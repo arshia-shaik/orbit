@@ -148,7 +148,6 @@ function Kpi({ icon, label, value, sub, tone, spark, sparkColor, href, hint }: {
   const c = tone ? `var(--${tone})` : "var(--accent-2)";
   const body = (
     <Card className={cn("group flex h-full flex-col overflow-hidden p-4 transition-transform duration-300", href && "hover:-translate-y-0.5")}>
-      <div className="pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full opacity-[0.14] blur-2xl transition-opacity duration-500 group-hover:opacity-30" style={{ background: c }} aria-hidden />
       <div className="flex items-center gap-2.5 text-xs text-muted">
         <span className="grid h-7 w-7 place-items-center rounded-lg border [&>svg]:h-3.5 [&>svg]:w-3.5"
           style={{ color: c, borderColor: `color-mix(in oklab, ${c} 30%, transparent)`, background: `color-mix(in oklab, ${c} 10%, transparent)` }}>{icon}</span>

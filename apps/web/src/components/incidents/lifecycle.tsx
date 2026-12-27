@@ -23,7 +23,7 @@ export function Lifecycle({ status, timeline }: { status: IncidentStatus; timeli
         {/* track + progress fill */}
         <div className="absolute left-[14px] right-[14px] top-[13px] h-[2px] rounded-full bg-border-strong" aria-hidden />
         <div className="absolute left-[14px] top-[13px] h-[2px] rounded-full transition-[width] duration-700"
-          style={{ width: `calc((100% - 28px) * ${reached / (HAPPY.length - 1)})`, background: resolved ? "var(--good)" : "linear-gradient(90deg, var(--accent-2), var(--accent))", boxShadow: "0 0 10px var(--accent)" }} aria-hidden />
+          style={{ width: `calc((100% - 28px) * ${reached / (HAPPY.length - 1)})`, background: resolved ? "var(--good)" : "var(--accent)" }} aria-hidden />
         <ol className="relative flex justify-between" aria-label="Incident lifecycle">
           {HAPPY.map((s, i) => {
             const done = visited.has(s) && (currentIdx === -1 ? true : i < currentIdx || resolved);

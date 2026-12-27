@@ -109,7 +109,7 @@ export default function ArchitecturePage() {
                 return (
                   <button key={n.id} onClick={() => setSel(n.id)} aria-pressed={on}
                     className={cn("absolute flex cursor-pointer items-center gap-2.5 rounded-xl border bg-surface px-2.5 text-left transition-all duration-200",
-                      on ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_20%,transparent),0_12px_32px_-12px_var(--accent)]"
+                      on ? "border-accent shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_20%,transparent)]"
                         : "border-border-strong hover:-translate-y-0.5 hover:border-accent/50")}
                     style={{ left: p.x, top: p.y, width: W, height: H }}>
                     <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border",

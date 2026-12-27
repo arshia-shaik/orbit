@@ -22,23 +22,13 @@ export function RunHealthChart({ data }: { data: TimelinePoint[] }) {
       ]} />
       <ResponsiveContainer width="100%" height={H}>
         <BarChart data={data} margin={{ top: 4, right: 16, left: -12, bottom: 0 }} barCategoryGap="34%" maxBarSize={26}>
-          <defs>
-            <linearGradient id="bar-ok" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--good)" stopOpacity={0.75} />
-              <stop offset="1" stopColor="var(--good)" stopOpacity={0.22} />
-            </linearGradient>
-            <linearGradient id="bar-bad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--critical)" stopOpacity={1} />
-              <stop offset="1" stopColor="var(--critical)" stopOpacity={0.7} />
-            </linearGradient>
-          </defs>
           <CartesianGrid {...GRID} />
           <XAxis dataKey="business_date" tickFormatter={bizDate} {...AXIS} minTickGap={16} />
           <YAxis allowDecimals={false} {...AXIS} width={44} />
           <Tooltip cursor={{ fill: "var(--surface-3)", opacity: 0.5 }}
             content={<ChartTooltip labelFormatter={(l) => bizDate(String(l))} valueFormatter={(v) => `${v} runs`} />} />
-          <Bar dataKey="runs_success" name="Succeeded" stackId="r" fill="url(#bar-ok)" stroke="var(--surface)" strokeWidth={2} radius={[0, 0, 0, 0]} />
-          <Bar dataKey="runs_failed" name="Failed" stackId="r" fill="url(#bar-bad)" radius={topRadius} style={{ filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--critical) 60%, transparent))" }} stroke="var(--surface)" strokeWidth={2} />
+          <Bar dataKey="runs_success" name="Succeeded" stackId="r" fill="var(--good)" fillOpacity={0.7} stroke="var(--surface)" strokeWidth={2} radius={[0, 0, 0, 0]} />
+          <Bar dataKey="runs_failed" name="Failed" stackId="r" fill="var(--critical)" radius={topRadius} stroke="var(--surface)" strokeWidth={2} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -52,12 +42,6 @@ export function QualityTrendChart({ data }: { data: TimelinePoint[] }) {
   return (
     <ResponsiveContainer width="100%" height={H}>
       <AreaChart data={data} margin={{ top: 8, right: 16, left: -6, bottom: 0 }}>
-        <defs>
-          <linearGradient id="q-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--series-1)" stopOpacity={0.3} />
-            <stop offset="1" stopColor="var(--series-1)" stopOpacity={0} />
-          </linearGradient>
-        </defs>
         <CartesianGrid {...GRID} />
         <XAxis dataKey="business_date" tickFormatter={bizDate} {...AXIS} minTickGap={16} />
         <YAxis domain={[lo, 1]} tickFormatter={(v) => `${Math.round(v * 1000) / 10}%`} {...AXIS} width={50} />
@@ -66,8 +50,7 @@ export function QualityTrendChart({ data }: { data: TimelinePoint[] }) {
             { label: "Pass rate", value: pct(p.quality_pass_rate as number, 2), color: "var(--series-1)" },
             { label: "Checks executed", value: num(p.checks_executed as number) },
           ]} />} />
-        <Area type="monotone" dataKey="quality_pass_rate" name="Pass rate" stroke="var(--series-1)" strokeWidth={2} fill="url(#q-fill)"
-          style={{ filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--series-1) 55%, transparent))" }}
+        <Area type="monotone" dataKey="quality_pass_rate" name="Pass rate" stroke="var(--series-1)" strokeWidth={2} fill="var(--series-1)" fillOpacity={0.08}
           dot={{ r: 3, strokeWidth: 2, stroke: "var(--surface)", fill: "var(--series-1)" }} activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }}
           connectNulls />
       </AreaChart>
@@ -79,12 +62,6 @@ export function RecordsChart({ data }: { data: TimelinePoint[] }) {
   return (
     <ResponsiveContainer width="100%" height={H}>
       <AreaChart data={data} margin={{ top: 8, right: 16, left: -6, bottom: 0 }}>
-        <defs>
-          <linearGradient id="rec-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--series-2)" stopOpacity={0.28} />
-            <stop offset="1" stopColor="var(--series-2)" stopOpacity={0} />
-          </linearGradient>
-        </defs>
         <CartesianGrid {...GRID} />
         <XAxis dataKey="business_date" tickFormatter={bizDate} {...AXIS} minTickGap={16} />
         <YAxis tickFormatter={compact} {...AXIS} width={50} />
@@ -93,8 +70,7 @@ export function RecordsChart({ data }: { data: TimelinePoint[] }) {
             { label: "Records ingested", value: num(p.records_ingested as number), color: "var(--series-2)" },
             { label: "Avg run duration", value: ms(p.avg_run_ms as number) },
           ]} />} />
-        <Area type="monotone" dataKey="records_ingested" stroke="var(--series-2)" strokeWidth={2} fill="url(#rec-fill)"
-          style={{ filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--series-2) 55%, transparent))" }}
+        <Area type="monotone" dataKey="records_ingested" stroke="var(--series-2)" strokeWidth={2} fill="var(--series-2)" fillOpacity={0.08}
           activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} />
       </AreaChart>
     </ResponsiveContainer>

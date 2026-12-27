@@ -26,16 +26,16 @@ const waitText = (t, timeout = 30_000) =>
 try {
   const before = await total();
   await page.goto(`${BASE}/governance`, { waitUntil: "domcontentloaded" });
-  await waitText("The gate chain");
-  await waitText("Model registry");
+  await waitText("The four questions");
+  await waitText("Decision log");
   await page.waitForFunction(() => document.querySelectorAll("table tbody tr").length > 0, { timeout: 30_000 });
   step(`page rendered (${before} decisions in the ledger)`);
-  await waitText("Blocked"); // the remote reference model is blocked by residency
+  await waitText("Blocked"); // the cloud model is blocked: data may not leave this computer
   step("remote model shown as blocked by residency");
 
   await page.waitForFunction(() => document.querySelector("#dry-incident option"), { timeout: 30_000 });
-  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.innerText.includes("Evaluate policy")).click());
-  await page.waitForFunction(() => /would be used|No model would be called/.test(document.body.innerText), { timeout: 30_000 });
+  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.innerText.includes("Check this problem")).click());
+  await page.waitForFunction(() => /AI would be used|No AI would be used/.test(document.body.innerText), { timeout: 30_000 });
   step("dry run produced a verdict and trace");
   if (shots) await page.screenshot({ path: `${shots}/ai-governance.png` });
 

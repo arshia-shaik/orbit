@@ -47,8 +47,8 @@ export default function IncidentWorkbench() {
     <div className="space-y-5">
       <div>
         <Link href="/incidents" className="mb-3 inline-flex items-center gap-1 text-xs text-muted hover:text-text"><ArrowLeft className="h-3.5 w-3.5" /> Incidents</Link>
-        <div className="glass relative flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-3xl border p-6 shadow-card">
-          <div className="pointer-events-none absolute -left-24 -top-32 h-72 w-72 rounded-full opacity-25 blur-[80px]" aria-hidden
+        <div className="glass relative flex flex-wrap items-start justify-between gap-4 overflow-hidden rounded-2xl border border-border p-6 shadow-card">
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-1" aria-hidden
             style={{ background: inc.status === "RESOLVED" ? "var(--good)" : inc.severity === "CRITICAL" ? "var(--critical)" : inc.severity === "HIGH" ? "var(--serious)" : "var(--warning)" }} />
           <div className="pointer-events-none absolute inset-0 hero-grid" aria-hidden />
           <div className="relative min-w-0">

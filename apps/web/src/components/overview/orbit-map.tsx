@@ -35,23 +35,9 @@ export function OrbitMap({ nodes }: { nodes: LineageNode[] }) {
   return (
     <svg viewBox={`0 0 ${S} ${S}`} className="orbit h-auto w-full max-w-[440px] overflow-visible" role="img"
       aria-label={`Orbit map of ${nodes.length} assets: ${healthy} healthy`}>
-      <defs>
-        <radialGradient id="orbit-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor={`var(--${worst})`} stopOpacity="0.35" />
-          <stop offset="1" stopColor={`var(--${worst})`} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="orbit-spoke" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--accent-2)" stopOpacity="0" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity="0.5" />
-        </linearGradient>
-        <filter id="orbit-glow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="3" result="b" />
-          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
 
       {/* core glow + data streams falling inward */}
-      <circle cx={C} cy={C} r={130} fill="url(#orbit-core)" className="transition-all duration-700" />
+      <circle cx={C} cy={C} r={130} fill={`var(--${worst})`} fillOpacity={0.04} className="transition-all duration-700" />
       {Array.from({ length: 8 }, (_, i) => {
         const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
         const x1 = C + Math.cos(a) * 214, y1 = C + Math.sin(a) * 214, x2 = C + Math.cos(a) * 44, y2 = C + Math.sin(a) * 44;
@@ -82,8 +68,7 @@ export function OrbitMap({ nodes }: { nodes: LineageNode[] }) {
                     onClick={() => router.push(`/lineage?asset=${encodeURIComponent(n.id)}`)}>
                     <circle cx={x} cy={y} r={14} fill="transparent" />
                     {hot && <circle cx={x} cy={y} r={st === "FAILED" ? 11 : 9} fill={color} opacity={0.18} className={st === "FAILED" ? "orbit-pulse" : undefined} style={{ transformOrigin: `${x}px ${y}px` }} />}
-                    <circle cx={x} cy={y} r={hover?.id === n.id ? 7.5 : st === "FAILED" ? 6.5 : 5} fill={color} stroke="var(--bg)" strokeWidth={2}
-                      filter={hot ? "url(#orbit-glow)" : undefined} className="transition-all duration-200" />
+                    <circle cx={x} cy={y} r={hover?.id === n.id ? 7.5 : st === "FAILED" ? 6.5 : 5} fill={color} stroke="var(--bg)" strokeWidth={2} className="transition-all duration-200" />
                   </g>
                 );
               })}

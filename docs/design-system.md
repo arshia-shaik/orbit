@@ -1,6 +1,6 @@
 # Design system
 
-Dark-first and data-dense, aiming for calm, credible observability-product polish. Tokens live in
+Light-first and data-dense, aiming for calm, credible observability-product polish. Tokens live in
 `apps/web/src/app/globals.css` and are exposed to Tailwind v4 through `@theme`.
 
 ## Surfaces and ink
@@ -44,9 +44,9 @@ High → serious, Medium → warning, Low → neutral.
 * Hover tooltips on every chart, plus direct labels where a chart is a ranked list (severity bars, health meter).
 
 ## Visual language: "orbit"
-* **Depth, not decoration.** Three soft aurora light sources sit behind a near-black canvas (`--bg #04060d`). Cards are *glass*: a translucent fill, an 18 px backdrop blur and a 1 px gradient edge that catches light from the top-left (`.glass::before`). A cursor spotlight (`.glass::after`) is driven by a single global `pointermove` listener that sets `--mx/--my`, so no card re-renders.
-* **Type.** Space Grotesk for display (page titles, hero verdicts and KPI numbers, with -0.02em tracking); Geist for UI text; Geist Mono for identifiers. Page titles use a subtle top-to-bottom ink gradient.
-* **Glow means state.** Only things with status glow: a failed lineage node, the current lifecycle step, a KPI chip in a bad state. Decorative glow uses the brand accent, never a status colour.
+* **Professional, not decorative.** Light theme by default (dark is a toggle). Cards are solid surfaces with a fine 1 px border and a barely-there shadow. There are no gradients, glows, blurred colour blobs, backdrop blur or cursor spotlights: hierarchy comes from type, spacing and layout. (An earlier "glass and aurora" look was dropped after feedback that it read as busy and AI-generated.)
+* **Type.** Space Grotesk for display (page titles, hero verdicts and big numbers, -0.02em tracking); Geist for UI text; Geist Mono for identifiers. Headings use plain ink.
+* **Colour means state.** Teal is the single brand accent (`#0b8579` in light, chosen so white button text passes contrast). Status colours appear only on things that have a status, always with an icon and a label: a failed lineage node gets a red border and a faint red fill, the current lifecycle step a solid fill.
 * **Motion.** KPI numbers count up from their previous value, and the hero verdict re-animates when the incident count changes. Under `prefers-reduced-motion`, infinite animations (orbits, particles, flowing dashes) are switched off entirely, not just shortened.
 
 ## Signature surfaces
@@ -57,7 +57,8 @@ High → serious, Medium → warning, Low → neutral.
 
 * **Incident posture strip.** Above the incident table: open, critical + high open, resolved, median time to resolve (detected → verified fix) and median detection latency. It is computed in the browser from the persisted incident records (the API's 200-row page; the caption says when that is a sample), so it adds no new metric source.
 
-* **Gate chain (AI Governance).** Ten gates in order, each counting how many decisions passed it and how many it stopped. A gate that stopped requests glows in its verdict colour (accent for a cost-saving skip, critical for a deny or failure), and outcome chips sum the ledger. The decision trace beside the ledger is a vertical stepper; gates after the stopping point render dashed as "not reached", so a trace never implies a check ran when it didn't.
+* **The four questions (AI Governance).** The gateway's ten technical steps are presented as four questions anyone can follow (Is AI needed? Is the data safe to send? Is it allowed and affordable? Can we trust the answer?), each with live pass/stop counts. Every log row carries a one-sentence "why" derived from where the chain stopped; the details panel groups the steps under the same four questions. The policy file and model registry are shown together as plain-language "rules".
+* **Gate chain (AI Governance, superseded by the four questions).** Ten gates in order, each counting how many decisions passed it and how many it stopped. A gate that stopped requests glows in its verdict colour (accent for a cost-saving skip, critical for a deny or failure), and outcome chips sum the ledger. The decision trace beside the ledger is a vertical stepper; gates after the stopping point render dashed as "not reached", so a trace never implies a check ran when it didn't.
 
 * **Volume evidence chart.** For a volume anomaly, the failed-check evidence shows the source's published history as neutral bars, the expected range as a faint good-tone band, a dashed median and the held batch in critical, all read from the check's own payload. The caption states the decision rule (|z| > 3.5 and ≥ 20% change), so the chart explains why it fired.
 
