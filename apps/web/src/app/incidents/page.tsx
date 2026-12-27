@@ -31,7 +31,7 @@ export default function IncidentsPage() {
   return (
     <>
       <PageHeader eyebrow="Incident Center" title="Incidents"
-        description="Every incident is opened by a failed blocking contract check on a real pipeline run. Lifecycle transitions are validated server-side — safety gates cannot be skipped from the UI."
+        description="Opened only by a failed blocking contract check on a real run. Safety gates are enforced server-side."
         actions={<ButtonLink href="/chaos" variant="secondary"><FlaskConical className="h-3.5 w-3.5" /> Inject a failure</ButtonLink>} />
       <PostureStrip />
       <Card>

@@ -18,7 +18,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader eyebrow="Settings" title="Workspace & runtime"
-        description="Read-only view of the server configuration. Every value is set through ORBIT_* environment variables (see .env.example)." />
+        description="Read-only server configuration, set through ORBIT_* environment variables." />
       {s.isError ? <Card><ErrorState error={s.error} retry={() => s.refetch()} /></Card> : (
         <div className="grid gap-5 lg:grid-cols-2">
           <Card>

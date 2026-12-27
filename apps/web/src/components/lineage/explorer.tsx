@@ -30,7 +30,7 @@ export function LineageExplorer() {
   return (
     <>
       <PageHeader eyebrow="Lineage Explorer" title="Data dependency graph"
-        description="Every asset from source system to dashboard. Select a node to trace its dependencies; impact propagation shows which downstream assets are at risk when something fails." />
+        description="Every asset from source system to dashboard. Select a node to trace what it feeds and what feeds it." />
       {q.isError ? <Card><ErrorState error={q.error} retry={() => q.refetch()} /></Card>
         : !q.data ? <Skeleton className="h-[680px] rounded-xl" />
         : <ReactFlowProvider><Graph graph={q.data} /></ReactFlowProvider>}

@@ -92,7 +92,7 @@ export default function ArchitecturePage() {
   return (
     <>
       <PageHeader eyebrow="How it works" title="Architecture"
-        description="A data plane that refuses to publish bad batches, and a control plane that detects, explains and repairs them — with a human in the loop. Select any component to see what it guarantees and where it lives in the code."
+        description="A data plane that refuses bad batches and a control plane that repairs them. Select a component to see its guarantees."
         actions={<AutopilotButton size="md" label="Watch it run" />} />
 
       <div className="space-y-5">

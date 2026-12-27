@@ -45,7 +45,7 @@ export default function InvestigatorPage() {
   return (
     <>
       <PageHeader eyebrow="AI Investigator" title="Evidence-grounded incident analysis"
-        description="ORBIT never lets a model invent evidence, metrics or outcomes. When no local model is available, diagnoses come from deterministic rules — and are labelled that way." />
+        description="Every diagnosis cites collected evidence. Without a local model, rules produce it and say so." />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="overflow-hidden">

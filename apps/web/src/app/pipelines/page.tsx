@@ -20,7 +20,7 @@ export default function PipelinesPage() {
   return (
     <>
       <PageHeader eyebrow="Pipeline Explorer" title="Pipelines"
-        description="Run state follows PENDING → RUNNING → SUCCESS | FAILED. A failed quality gate is a failed run; retries after unexpected errors are recorded as separate runs." />
+        description="Every ingestion and transformation job: its latest run, its checks and its recent history." />
       {q.isError ? <Card><ErrorState error={q.error} retry={() => q.refetch()} /></Card>
         : !q.data ? <div className="space-y-3">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</div>
         : (

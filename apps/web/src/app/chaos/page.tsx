@@ -58,7 +58,7 @@ export default function ChaosLab() {
   return (
     <>
       <PageHeader eyebrow="Chaos Lab" title="Controlled fault injection"
-        description="Each run advances the sandbox by one business day, generates that day's upstream batches from a fixed seed, injects exactly one fault and runs a real platform cycle. Detection, incidents and lineage impact come from the production code path — the lab never writes incidents itself."
+        description="Inject one seeded fault into a fresh business day and watch the production code path catch it."
         actions={
           <>
             <Badge tone="warning" className="px-2 py-1">Sandbox only · baseline is immutable</Badge>
