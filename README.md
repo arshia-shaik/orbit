@@ -70,6 +70,15 @@ rules answer every diagnosis and the screens say so; see "Enable the local LLM" 
 
 ### Run it on your machine
 
+**Windows, one command** (starts the AI server, API and console, then opens the browser; add
+`-Reset -PrepareAi` before a demo, see [docs/presentation-script.md](docs/presentation-script.md)):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
+```
+
+**Any OS, step by step:**
+
 **Prerequisites:** [uv](https://docs.astral.sh/uv/) and [pnpm](https://pnpm.io/) with Node 20+.
 Ollama is optional; ORBIT runs fully offline without it.
 

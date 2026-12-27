@@ -32,8 +32,28 @@ If you only remember three phrases: **hold bad data back**, **explain with evide
 
 ## 3. Live demo script (about 6 minutes)
 
-Before you start: both servers running (`make dev`, or the two commands in the README), browser
-at http://localhost:3000, light theme. Open the **Overview**.
+### Before the demo (do this 10 minutes early, on your laptop)
+
+Open PowerShell in the `Orbit` folder and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Reset -PrepareAi
+```
+
+That one command:
+1. starts the local AI server (Ollama) if it isn't running;
+2. starts the API and the console in two minimized windows and waits until both are healthy;
+3. `-Reset`: restores a clean sandbox (removes old demo incidents);
+4. warms up the AI model so it is already in memory;
+5. `-PrepareAi`: creates one "broken references" problem and lets the real model diagnose it
+   (about 3 minutes; it prints the incident ID, e.g. INC-0003). **Note that ID** for Step 4;
+6. opens http://localhost:3000.
+
+On later runs the same day, just `scripts\demo.ps1` (no flags) starts everything without
+resetting. To stop ORBIT, close the two "ORBIT API" and "ORBIT console" windows.
+
+Checklist: laptop plugged in (the model is heavy on battery), Wi-Fi not needed (everything is
+local), browser zoom at 100%, light theme. Open the **Overview**.
 
 ### Step 1. Overview (45 seconds)
 **Click:** nothing yet.
@@ -72,9 +92,9 @@ at http://localhost:3000, light theme. Open the **Overview**.
 
 ### Step 4. AI Governance (1 minute 30)
 **Demo tip:** a live AI call takes about 3 minutes on this laptop's CPU, so don't trigger one live.
-Show a decision that already used the model (filter the log to the incident that says
-"AI model" under "Answered by"), then use **Try it** on that same incident: it answers
-"replayed from cache" instantly. That shows both the real model and the reproducibility.
+Click the row prepared by `-PrepareAi` (it says "AI model" under "Answered by"), then pick that
+same incident in **Try it**: it says AI would be used and replays the saved answer instantly
+(about 0.3 seconds). That shows both the real model and the reproducibility.
 
 **Click:** AI Governance.
 **Say:**
