@@ -27,11 +27,36 @@ export default function PipelinesPage() {
           <div className="space-y-6">
             {groups.map(([title, desc, items]) => (
               <section key={title}>
-                <div className="mb-2.5 flex items-baseline gap-2">
+                <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <h2 className="text-[14px] font-semibold text-text">{title}</h2>
                   <span className="text-xs text-muted">{desc}</span>
                 </div>
-                <Card className="overflow-x-auto">
+                <Card className="divide-y divide-border/70 md:hidden">
+                  {items.map((p) => (
+                    <Link key={p.id} href={`/pipelines/${p.id}`} className="block px-4 py-3.5 active:bg-surface-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-text-2">
+                            {p.kind === "INGESTION" ? <Database className="h-3.5 w-3.5" /> : <Workflow className="h-3.5 w-3.5" />}
+                          </span>
+                          <span className="truncate font-mono text-[12.5px] text-text">{p.id}</span>
+                        </span>
+                        <RunStatusBadge status={p.status} />
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-xs text-muted">{p.source} <span className="text-faint">→</span> <span className="font-mono text-text-2">{p.destination}</span></p>
+                      <div className="mt-2.5 flex items-end justify-between gap-3">
+                        <div className="text-[11px] tabular text-faint">
+                          {ago(p.last_run?.finished_at)} · {ms(p.last_run?.duration_ms)} · {num(p.last_run?.input_rows)} rows
+                        </div>
+                        <div className="text-right">
+                          <RunStrip statuses={p.recent_statuses} />
+                          <div className="mt-1 whitespace-nowrap text-[10.5px] text-faint">{pct(p.success_rate, 0)} success</div>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </Card>
+                <Card className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[980px] text-[13px]">
                     <thead>
                       <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-faint">
