@@ -79,10 +79,10 @@ export default function MissionControl() {
                 <Kpi icon={<ShieldAlert />} label="Active incidents" value={<CountUp value={d.kpis.active_incidents} />}
                   tone={d.kpis.active_by_severity.CRITICAL + d.kpis.active_by_severity.HIGH > 0 ? "critical" : d.kpis.active_incidents ? "warning" : "good"}
                   sub={d.kpis.active_incidents ? `${d.kpis.active_by_severity.CRITICAL} critical · ${d.kpis.active_by_severity.HIGH} high` : "nothing open"} href="/incidents" />
-                <Kpi icon={<Gauge />} label="Quality pass rate" value={d.kpis.quality_pass_rate == null ? "—" : <CountUp value={d.kpis.quality_pass_rate} format={(n) => pct(n)} />}
+                <Kpi icon={<Gauge />} label="Quality pass rate" value={d.kpis.quality_pass_rate == null ? "-" : <CountUp value={d.kpis.quality_pass_rate} format={(n) => pct(n)} />}
                   sub={`${compact(d.kpis.checks_executed)} checks executed`}
                   spark={d.timeline.map((t) => t.quality_pass_rate ?? 1)} sparkColor="var(--series-1)" />
-                <Kpi icon={<Timer />} label="Detection latency" value={d.kpis.avg_detection_latency_ms == null ? "—" : <CountUp value={d.kpis.avg_detection_latency_ms} format={(n) => ms(n)} />}
+                <Kpi icon={<Timer />} label="Detection latency" value={d.kpis.avg_detection_latency_ms == null ? "-" : <CountUp value={d.kpis.avg_detection_latency_ms} format={(n) => ms(n)} />}
                   sub={d.kpis.detection_samples ? `landing → incident · n=${d.kpis.detection_samples}` : "no incidents in range"}
                   hint="Wall-clock time from a batch landing in the sandbox to the incident being persisted." />
                 <Kpi icon={<XCircle />} label="Failed pipeline runs" value={<CountUp value={d.kpis.failed_runs} />}
@@ -123,7 +123,7 @@ export default function MissionControl() {
             <ChartCard title="Asset health distribution" description="Derived from open incidents + lineage traversal" loading={!d} className="lg:col-span-2 xl:col-span-1">
               {d && <AssetHealthMeter data={d.asset_health} />}
               <div className="border-t border-border px-5 py-3 text-[11px] leading-relaxed text-muted">
-                <span className="text-text-2">Potentially impacted</span> means downstream of a failure — a risk signal, not proof of corruption.
+                <span className="text-text-2">Potentially impacted</span> means downstream of a failure, a risk signal, not proof of corruption.
               </div>
             </ChartCard>
           </section>

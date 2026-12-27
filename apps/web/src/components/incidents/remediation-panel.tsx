@@ -43,7 +43,7 @@ export function RemediationPanel({ plan }: { plan: Plan }) {
       )}
 
       {v.error && (
-        <Callout tone="critical" icon={<XCircle className="h-3.5 w-3.5" />}>Validation failed — execution blocked. {v.error}</Callout>
+        <Callout tone="critical" icon={<XCircle className="h-3.5 w-3.5" />}>Validation failed, execution blocked. {v.error}</Callout>
       )}
 
       {v.before && v.after && (
@@ -61,7 +61,7 @@ export function RemediationPanel({ plan }: { plan: Plan }) {
         <div>
           <div className="mb-2 flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-wider text-faint">
             Row accounting
-            {acct.balanced ? <Badge tone="good"><CheckCircle2 className="h-3 w-3" />balances — no silent loss</Badge> : <Badge tone="critical">does not balance</Badge>}
+            {acct.balanced ? <Badge tone="good"><CheckCircle2 className="h-3 w-3" />balances, no silent loss</Badge> : <Badge tone="critical">does not balance</Badge>}
           </div>
           <Accounting acct={acct} />
         </div>
@@ -77,7 +77,7 @@ export function RemediationPanel({ plan }: { plan: Plan }) {
       {plan.decided_by && (
         <div className="text-xs text-muted">
           {plan.status === "REJECTED" ? "Rejected" : "Approved"} by <span className="font-medium text-text-2">{plan.decided_by}</span> at {time(plan.decided_at)}
-          {plan.decision_comment && <> — “{plan.decision_comment}”</>}
+          {plan.decision_comment && <>, “{plan.decision_comment}”</>}
         </div>
       )}
 

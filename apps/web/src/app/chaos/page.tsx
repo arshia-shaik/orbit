@@ -214,7 +214,7 @@ function LiveRun({ d }: { d: SimulationDetail }) {
             {latency.length > 0 && <span>Detection latency <span className="text-text">{ms(Math.max(...latency))}</span></span>}
           </div>
           {d.incidents.length === 0 ? (
-            <div className="flex items-center gap-2 text-[13px] text-good"><ShieldCheck className="h-4 w-4" /> Every blocking check passed — batch published, no incident.</div>
+            <div className="flex items-center gap-2 text-[13px] text-good"><ShieldCheck className="h-4 w-4" /> Every blocking check passed, batch published, no incident.</div>
           ) : d.incidents.map((i) => (
             <Link key={i.id} href={`/incidents/${i.id}`}
               className="group flex items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-3 transition-colors hover:border-accent">

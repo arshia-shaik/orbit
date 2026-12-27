@@ -1,7 +1,7 @@
 [project]
 name = "orbit"
 version = "0.1.0"
-description = "ORBIT — AI-powered data reliability and controlled remediation platform (API + data plane)"
+description = "ORBIT, AI-powered data reliability and controlled remediation platform (API + data plane)"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

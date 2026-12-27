@@ -48,7 +48,7 @@ await clickText("button", "Investigate");
 await waitText("Rules-based");
 step("investigation completed (engine label shown)");
 await clickText("button", "Validate in isolation");
-await waitText("balances — no silent loss");
+await waitText("balances, no silent loss");
 step("isolated validation passed, row accounting balances");
 await snap("02-validated");
 await clickText("button", "Approve");

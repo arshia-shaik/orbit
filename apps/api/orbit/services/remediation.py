@@ -167,7 +167,7 @@ def recommend(session: Session, inc: Incident, ws: Workspace | None = None) -> R
         feas = {"failure_ratio": ratio, "max_quarantine_ratio": MAX_QUARANTINE_RATIO}
         if ratio > MAX_QUARANTINE_RATIO:
             return Recommendation(None, base, "Manual review required",
-                                  f"{ratio:.0%} of the batch is invalid — above the {MAX_QUARANTINE_RATIO:.0%} automatic "
+                                  f"{ratio:.0%} of the batch is invalid, above the {MAX_QUARANTINE_RATIO:.0%} automatic "
                                   "quarantine limit. Publishing the remainder would misrepresent the day.", feas)
         return Recommendation(T.QUARANTINE_INVALID, base, "Quarantine invalid records and publish the rest",
                               f"Rows violating the failed checks ({ratio:.1%} of the batch) are moved to the quarantine "
@@ -355,7 +355,7 @@ def validate(session: Session, plan_id: str, actor: str, ws: Workspace | None = 
         else:
             plan.status = PlanStatus.VALIDATION_FAILED
             transition(session, inc, IncidentStatus.MANUAL_REVIEW, actor,
-                       "Isolated validation failed — execution blocked: " + (result.get("error") or
+                       "Isolated validation failed, execution blocked: " + (result.get("error") or
                                                                              ", ".join(result["after"]["blocking_failures"])))
         audit.record(session, actor=actor, action="remediation.validated", entity_type="remediation_plan",
                      entity_id=plan.id, incident_id=inc.id, message=f"validation {'passed' if result['passed'] else 'failed'}",
@@ -479,7 +479,7 @@ def _assert_inputs_unchanged(plan: RemediationPlan, ws: Workspace) -> None:
 # --------------------------------------------------------------------------- execute
 def execute(session: Session, plan_id: str, actor: str, idempotency_key: str | None = None,
             ws: Workspace | None = None) -> tuple[RemediationExecution, bool]:
-    """Apply an approved plan. Returns (execution, replayed) — replayed=True for repeat calls."""
+    """Apply an approved plan. Returns (execution, replayed), replayed=True for repeat calls."""
     ws = ws or Workspace()
     with PLATFORM_LOCK:
         plan = _plan(session, plan_id)

@@ -42,7 +42,7 @@ def health(session: Session = Depends(get_session)):
     db_ok = True
     try:
         session.execute(text("SELECT 1"))
-    except Exception:  # noqa: BLE001 — reported in the response
+    except Exception:  # noqa: BLE001, reported in the response
         db_ok = False
     try:
         verify_baseline(s.baseline_dir)
@@ -130,7 +130,7 @@ async def events(request: Request, after: int | None = Query(None, ge=0)):
 
     async def stream() -> AsyncIterator[str]:
         # Streams are capped at STREAM_LIFETIME_S: EventSource reconnects automatically and resumes
-        # from Last-Event-ID, so nothing is lost — and no connection can pin a worker forever
+        # from Last-Event-ID, so nothing is lost, and no connection can pin a worker forever
         # (which would otherwise block graceful shutdown / reload).
         nonlocal cursor
         yield "retry: 1500\n\n"

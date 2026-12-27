@@ -1,4 +1,4 @@
-"""ORBIT — AI-powered data reliability and controlled remediation."""
+"""ORBIT, AI-powered data reliability and controlled remediation."""
 
 import warnings
 

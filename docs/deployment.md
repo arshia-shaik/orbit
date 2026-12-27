@@ -27,7 +27,7 @@ a static site runs live pipelines.
 
 1. Locally, run a curated sequence (`make reset`, then a few Chaos Lab scenarios, resolving some) to produce a **recorded** `orbit.db` and sandbox.
 2. Deploy the API image to a small container host (Fly.io, Render or Cloud Run) with the recorded `/data` volume and `ORBIT_READ_ONLY=true`. Every `POST` returns **403 `read_only`** (tested in `test_read_only_mode_blocks_mutations`).
-3. Deploy the web image (or Vercel) with `NEXT_PUBLIC_API_URL` pointing at it. A persistent banner ("Read-only showcase — recorded data") appears on every page whenever the API reports `read_only`, so the UI never implies live ingestion.
+3. Deploy the web image (or Vercel) with `NEXT_PUBLIC_API_URL` pointing at it. A persistent banner ("Read-only showcase, recorded data") appears on every page whenever the API reports `read_only`, so the UI never implies live ingestion.
 4. Link the repository and the demo video from the landing card.
 
 Remaining for Mode B: hiding mutating buttons when read-only (today they stay visible and fail
@@ -41,5 +41,5 @@ cleanly with a `read_only` toast), and the actual hosting step.
 | Metadata | SQLite | Postgres (already supported via `ORBIT_DATABASE_URL`) |
 | Execution | in-process, single writer lock | queue (Redis/SQS) + stateless workers; a per-source lock instead of a global one |
 | Orchestration | built-in daily cycle | adapter that observes Airflow/Dagster runs and OpenLineage events instead of running pipelines |
-| Streaming | — | Kafka sources with micro-batch audit windows feeding the same contract checks |
+| Streaming |, | Kafka sources with micro-batch audit windows feeding the same contract checks |
 | AuthN/Z | actor header | OIDC/SSO; approvals restricted to data-owner roles; signed audit log |

@@ -536,7 +536,7 @@ class FreshnessWaiver(Base):
     """A human-acknowledged gap: a business date that will never arrive (e.g. lost upstream).
 
     Created only by manually resolving a MISSING_BATCH incident, so freshness monitoring stops
-    re-alerting on a gap someone has already accepted — with an audit trail of who and why.
+    re-alerting on a gap someone has already accepted, with an audit trail of who and why.
     """
 
     __tablename__ = "freshness_waivers"

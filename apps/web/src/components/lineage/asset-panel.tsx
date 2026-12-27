@@ -62,12 +62,12 @@ export function AssetPanel({ assetId, onClose, onSelect }: { assetId: string; on
             <p className="text-[13px] leading-relaxed text-text-2">{a.description}</p>
             <KeyValue className="mt-4" items={[
               ["Layer", titleCase(a.layer)],
-              ["Owner", a.owner || "—"],
-              ["Location", <Mono key="l">{a.location ?? "—"}</Mono>],
+              ["Owner", a.owner || "-"],
+              ["Location", <Mono key="l">{a.location ?? "-"}</Mono>],
               ["Rows", num(a.row_count)],
               ["Materialized", ago(a.last_materialized_at)],
-              ["Check pass rate", a.quality_pass_rate == null ? "—" : pct(a.quality_pass_rate)],
-              ["Producer", a.produced_by_pipeline_id ? <Link key="p" className="font-mono text-xs text-accent hover:underline" href={`/pipelines/${a.produced_by_pipeline_id}`}>{a.produced_by_pipeline_id}</Link> : "—"],
+              ["Check pass rate", a.quality_pass_rate == null ? "-" : pct(a.quality_pass_rate)],
+              ["Producer", a.produced_by_pipeline_id ? <Link key="p" className="font-mono text-xs text-accent hover:underline" href={`/pipelines/${a.produced_by_pipeline_id}`}>{a.produced_by_pipeline_id}</Link> : "-"],
             ]} />
           </div>
 

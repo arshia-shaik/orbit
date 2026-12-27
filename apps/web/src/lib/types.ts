@@ -1,4 +1,4 @@
-// Mirrors apps/api/orbit/api/schemas.py — the backend is the source of truth.
+// Mirrors apps/api/orbit/api/schemas.py, the backend is the source of truth.
 
 export type HealthStatus = "FAILED" | "POTENTIALLY_IMPACTED" | "HEALTHY" | "UNKNOWN";
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";

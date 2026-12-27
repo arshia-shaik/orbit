@@ -6,7 +6,7 @@ Ingestion (per landed batch)
     2. Write: copy the landed file into the immutable ``raw`` layer (atomic rename).
     3. Audit: run every contract check against the batch in DuckDB.
     4. Publish: only if no BLOCKING check failed is the batch written to ``clean``.
-       Otherwise it is HELD in raw — downstream models keep serving the last good
+       Otherwise it is HELD in raw, downstream models keep serving the last good
        data and an incident is opened. Nothing is silently dropped.
 
 Run status follows PENDING → RUNNING → SUCCESS | FAILED. A failed quality gate is a
@@ -133,7 +133,7 @@ def execute_with_retries(session: Session, make_run: Callable[[int, str | None],
         try:
             body(h)
             return h
-        except Exception as exc:  # noqa: BLE001 — recorded, not swallowed: run is FAILED and retried
+        except Exception as exc:  # noqa: BLE001, recorded, not swallowed: run is FAILED and retried
             session.rollback()
             run = session.get(PipelineRun, h.run.id)
             h = RunHandle(session, run)

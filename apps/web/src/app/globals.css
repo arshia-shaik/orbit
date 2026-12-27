@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------------ design tokens
    Light by default (dark is a toggle). Chart colours are validated (CVD + contrast) against --surface in each
-   mode — see docs/design-system.md. Status colours are fixed and always paired with
+   mode, see docs/design-system.md. Status colours are fixed and always paired with
    an icon + label; they are never used as series colours. */
 :root {
   --bg: #f6f7f9;

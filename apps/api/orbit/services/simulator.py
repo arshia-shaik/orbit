@@ -3,7 +3,7 @@
 A simulation advances the sandbox business clock by one day, generates that day's
 healthy upstream batches (pure function of seed + day), applies one controlled fault
 with a seeded RNG, delivers the batches to ``landing/`` and runs a normal platform
-cycle. Detection, incidents and lineage impact come from the real pipeline — the
+cycle. Detection, incidents and lineage impact come from the real pipeline, the
 simulator never writes incidents or check results itself.
 
 The canonical baseline is never touched: only ``data/workspaces/sandbox`` is written.
@@ -57,7 +57,7 @@ SCENARIOS: dict[str, Scenario] = {s.key: s for s in [
     Scenario("schema_drift", "Schema drift",
              "Upstream export changes `orders.customer_id` from integer to string.",
              "orders", IncidentCategory.SCHEMA_DRIFT,
-             {"low": "All values remain numeric strings (\"123\") — losslessly castable",
+             {"low": "All values remain numeric strings (\"123\"), losslessly castable",
               "medium": "10% of values use a legacy \"CUST-000123\" format",
               "high": "35% of values use a legacy \"CUST-000123\" format"}),
     Scenario("duplicate_orders", "Duplicate orders",

@@ -1,4 +1,4 @@
-"""Structured investigation output — the contract both the rules engine and the LLM must meet."""
+"""Structured investigation output, the contract both the rules engine and the LLM must meet."""
 
 from __future__ import annotations
 

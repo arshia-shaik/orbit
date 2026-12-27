@@ -62,7 +62,7 @@ export default function IncidentWorkbench() {
             <h1 className="font-display mt-3 text-[28px] font-semibold leading-tight text-text sm:text-[32px]">{inc.title}</h1>
             <p className="mt-2 text-[13px] text-muted">
               Detected {ago(inc.detected_at)} in <Link className="font-mono text-text-2 hover:text-accent" href={`/runs/${inc.run_id}`}>{inc.run_id}</Link>
-              {" "}· batch <span className="font-mono text-text-2">{inc.batch_id ?? "—"}</span> · business date {bizDate(inc.business_date)}
+              {" "}· batch <span className="font-mono text-text-2">{inc.batch_id ?? "-"}</span> · business date {bizDate(inc.business_date)}
               {" "}· detection latency <span className="text-text-2">{ms(inc.detection_latency_ms)}</span>
             </p>
           </div>
@@ -94,7 +94,7 @@ export default function IncidentWorkbench() {
                 <EmptyState icon={<Wrench className="h-4.5 w-4.5" />}
                   title={inc.status === "MANUAL_REVIEW" ? "No safe automated remediation" : "No plan yet"}
                   description={inc.status === "MANUAL_REVIEW"
-                    ? "The deterministic recommender found no template that can repair this safely. ORBIT does not guess — a human must decide (see the feasibility evidence)."
+                    ? "The deterministic recommender found no template that can repair this safely. ORBIT does not guess, a human must decide (see the feasibility evidence)."
                     : "A plan is proposed by the investigation step when a safe template applies."} />
               )}
             </div>
@@ -139,11 +139,11 @@ export default function IncidentWorkbench() {
               <KeyValue items={[
                 ["Asset", <Link key="a" href={`/lineage?asset=${inc.asset_id}`} className="font-mono text-xs text-accent hover:underline">{inc.asset_id}</Link>],
                 ["Pipeline", <Link key="p" href={`/pipelines/${inc.pipeline_id}`} className="font-mono text-xs text-accent hover:underline">{inc.pipeline_id}</Link>],
-                ["Check", <Mono key="c" className="text-[11px]">{inc.check_id ?? "—"}</Mono>],
+                ["Check", <Mono key="c" className="text-[11px]">{inc.check_id ?? "-"}</Mono>],
                 ["Detected", dateTime(inc.detected_at)],
-                ["Resolved", inc.resolved_at ? dateTime(inc.resolved_at) : "—"],
+                ["Resolved", inc.resolved_at ? dateTime(inc.resolved_at) : "-"],
                 ["Occurrences", num(inc.occurrence_count)],
-                ["Run rows", d.run ? `${num(d.run.input_rows)} in · ${num(d.run.rejected_rows)} failing` : "—"],
+                ["Run rows", d.run ? `${num(d.run.input_rows)} in · ${num(d.run.rejected_rows)} failing` : "-"],
               ]} />
               {inc.resolution_note && <p className="mt-3 rounded-lg border border-good/25 bg-good/[0.06] px-3 py-2 text-xs text-text-2">{inc.resolution_note}</p>}
             </div>

@@ -62,16 +62,16 @@ export function AutopilotDock() {
                       {a.status === "error" ? "The demo stopped on a real error" : a.status === "stopped" ? "Demo stopped" : step.title}
                     </div>
                     <p className="mt-1 text-[12.5px] leading-relaxed text-text-2">
-                      {a.status === "error" ? a.error : a.status === "stopped" ? "Everything completed so far is persisted — continue manually from the incident workbench." : a.narration}
+                      {a.status === "error" ? a.error : a.status === "stopped" ? "Everything completed so far is persisted, continue manually from the incident workbench." : a.narration}
                     </p>
                   </motion.div>
                 </AnimatePresence>
 
                 {a.status === "done" && (
                   <div className="mt-3 grid grid-cols-3 gap-2">
-                    <Fact label="End-to-end" value={elapsed ? `${elapsed.toFixed(1)} s` : "—"} />
-                    <Fact label="Detection latency" value={a.facts.incident?.detection_latency_ms != null ? `${Math.round(a.facts.incident.detection_latency_ms)} ms` : "—"} />
-                    <Fact label="Rows accounted" value={String(a.facts.plan?.validation.accounting?.input_rows ?? "—")} />
+                    <Fact label="End-to-end" value={elapsed ? `${elapsed.toFixed(1)} s` : "-"} />
+                    <Fact label="Detection latency" value={a.facts.incident?.detection_latency_ms != null ? `${Math.round(a.facts.incident.detection_latency_ms)} ms` : "-"} />
+                    <Fact label="Rows accounted" value={String(a.facts.plan?.validation.accounting?.input_rows ?? "-")} />
                   </div>
                 )}
 

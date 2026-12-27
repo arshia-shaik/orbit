@@ -8,7 +8,7 @@ import type { LineageNode } from "@/lib/types";
 
 /**
  * The platform as an orbital system: every lineage asset is a satellite on the ring of its
- * layer — sources on the outside, dashboards closest to the core — coloured by the health
+ * layer, sources on the outside, dashboards closest to the core, coloured by the health
  * the backend computed for it. Data "falls inward" along the spokes. Hover pauses the orbit
  * and shows the asset in the core; click opens it in the Data map.
  */

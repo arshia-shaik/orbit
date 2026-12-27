@@ -88,7 +88,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
     };
 
     try {
-      // 1 — inject
+      // 1, inject
       set(0, "Generating tomorrow's upstream batches from a fixed seed and injecting duplicate order rows, exactly as a retrying upstream exporter would.");
       router.push("/chaos");
       const sim = await api.simulate("duplicate_orders", "medium", 42);
@@ -100,24 +100,24 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       }
       if (detail.simulation.status !== "COMPLETED") throw new Error(detail.simulation.error_message ?? "Simulation did not complete");
       const incident = detail.incidents[0];
-      if (!incident) throw new Error("No incident was detected — the scenario should have produced one.");
+      if (!incident) throw new Error("No incident was detected, the scenario should have produced one.");
       await wait(1200);
 
-      // 2 — detect
-      set(1, `Contract check ${incident.check_id ?? ""} failed, so the whole batch was held — nothing reached clean tables. ${incident.id} opened with severity ${incident.severity}.`,
+      // 2, detect
+      set(1, `Contract check ${incident.check_id ?? ""} failed, so the whole batch was held, nothing reached clean tables. ${incident.id} opened with severity ${incident.severity}.`,
         { incident });
       router.push(`/incidents/${incident.id}`);
       await wait(DWELL + 800);
 
-      // 3 — impact
+      // 3, impact
       const trav = await api.traverse(incident.asset_id);
       const impacted = trav.downstream.length;
-      set(2, `Breadth-first traversal of the lineage graph: ${impacted} downstream assets — through to the executive dashboard — are potentially impacted. Upstream sources stay healthy.`,
+      set(2, `Breadth-first traversal of the lineage graph: ${impacted} downstream assets, through to the executive dashboard, are potentially impacted. Upstream sources stay healthy.`,
         { impacted });
       router.push(`/lineage?asset=${encodeURIComponent(incident.asset_id)}`);
       await wait(DWELL + 1400);
 
-      // 4 — investigate
+      // 4, investigate
       set(3, "Collecting evidence (failed check, sample records, run history, lineage) and running the investigator. Every claim must cite evidence that exists.");
       router.push(`/incidents/${incident.id}`);
       scrollTo("investigation");
@@ -129,7 +129,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
         { plan: inv.plan, investigationMode: inv.investigation.engine, citations: cites });
       await wait(DWELL + 600);
 
-      // 5 — validate
+      // 5, validate
       set(4, "Running the fix on an isolated copy of the held batch and re-executing every contract check. Production data is untouched.");
       scrollTo("remediation");
       const validated = await api.validatePlan(inv.plan.id);
@@ -139,7 +139,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
         { plan: validated });
       await wait(DWELL);
 
-      // 6 — approve (human)
+      // 6, approve (human)
       set(5, "ORBIT never executes a fix on its own. Review the before/after checks and row accounting, then approve.", {}, "awaiting-approval");
       const ok = await new Promise<boolean>((resolve) => { approval.current = resolve; });
       approval.current = null;
@@ -148,7 +148,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       set(5, "Approval recorded in the audit log with your identity.");
       await api.approvePlan(validated.id, "Approved during the guided demo");
 
-      // 7 — execute
+      // 7, execute
       set(6, "Snapshotting current partitions for rollback, publishing, replaying downstream models, then re-auditing published data from disk.");
       const ex = await api.executePlan(validated.id);
       if (ex.execution.status !== "SUCCEEDED") throw new Error(ex.execution.error_message ?? `Execution ${ex.execution.status}`);
@@ -157,8 +157,8 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
         { execution: ex.execution });
       await wait(DWELL);
 
-      // 8 — done
-      set(7, "Back to green — and every step is in the append-only audit trail.", { finishedAt: Date.now() }, "done");
+      // 8, done
+      set(7, "Back to green, and every step is in the append-only audit trail.", { finishedAt: Date.now() }, "done");
       router.push("/");
     } catch (e) {
       if (e instanceof Stopped || run.current !== gen) return;

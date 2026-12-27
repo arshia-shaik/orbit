@@ -15,6 +15,8 @@ cause using evidence, and walks a human through a validated, reversible fix.
 
 ---
 
+> **Presenting ORBIT?** Read [docs/presentation-script.md](docs/presentation-script.md): a click-by-click demo script, every technology and why, which AI model runs, how external pipelines plug in, and likely questions with answers.
+
 ## What it does
 
 ORBIT runs a small, fictional e-commerce data platform (*Lumen Commerce*) inside a sandbox: five
@@ -160,7 +162,7 @@ cycle runs. The canonical baseline is hash-verified and never written to.
 | Missing batch | the day's orders export never lands | freshness SLA per business date | replay from the upstream archive; if it's lost → manual review + audited waiver |
 | Broken foreign keys | orders reference unknown customers | referential integrity vs published master data | quarantine orphans |
 | Partial export | 30–85% of the day's orders never sent; **every delivered row is valid** | statistical volume check (robust z over the source's own history + a 20% practical floor) | replay the complete export from the upstream archive; if upstream is truncated too → manual review |
-| Healthy batch | none | — | control case: must produce no incident |
+| Healthy batch | none |, | control case: must produce no incident |
 
 ---
 

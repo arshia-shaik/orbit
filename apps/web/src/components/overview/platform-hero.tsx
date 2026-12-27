@@ -16,7 +16,7 @@ import { OrbitMap, RINGS } from "./orbit-map";
 
 /**
  * Mission Control hero: a one-sentence platform verdict, a per-layer health ledger and the
- * orbit map of every lineage asset — all computed by the backend.
+ * orbit map of every lineage asset, all computed by the backend.
  */
 export function PlatformHero({ overview }: { overview?: Overview }) {
   const lineage = useQuery({ queryKey: ["lineage"], queryFn: api.lineage });

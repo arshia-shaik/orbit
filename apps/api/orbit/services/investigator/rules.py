@@ -1,6 +1,6 @@
 """Deterministic diagnostic rules.
 
-Runs on every investigation — as the primary diagnosis when no LLM is available, and as
+Runs on every investigation, as the primary diagnosis when no LLM is available, and as
 the reference the LLM output is cross-checked against. Every sentence is built from
 persisted evidence; if a needed fact is absent, the diagnosis says so rather than
 filling the gap.

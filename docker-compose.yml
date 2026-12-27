@@ -1,4 +1,4 @@
-# Mode A — full local stack.  `docker compose up --build`  →  http://localhost:3000
+# Mode A, full local stack.  `docker compose up --build`  →  http://localhost:3000
 # Ollama is optional: run it on the host (default) or enable the bundled one with
 # `docker compose --profile llm up` and set ORBIT_OLLAMA_URL=http://ollama:11434.
 services:

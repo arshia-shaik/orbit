@@ -24,7 +24,7 @@ def not_found(kind: str, id_: str) -> ApiError:
 
 
 def actor(x_orbit_actor: str | None = Header(default=None, description="Who performs the action, e.g. user:alex")) -> str:
-    """Attribution for audit events. No auth in the local prototype — see docs/architecture.md."""
+    """Attribution for audit events. No auth in the local prototype, see docs/architecture.md."""
     if x_orbit_actor is None:
         return "user:demo"
     if not _ACTOR.match(x_orbit_actor):

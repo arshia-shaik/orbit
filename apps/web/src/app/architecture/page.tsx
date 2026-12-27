@@ -35,14 +35,14 @@ const NODES: NodeSpec[] = [
     code: ["services/workspace.py"], live: { href: "/lineage?asset=orders_raw", label: "orders_raw in lineage" } },
   { id: "audit", lane: "data", col: 3, title: "Contract audit gate", sub: "write-audit-publish", icon: FileCheck2,
     what: "Quality checks are generated from YAML data contracts and executed as SQL in DuckDB over the Arrow batch: schema, uniqueness (in-batch and against published data), not-null, null rate, accepted values, ranges, foreign keys and freshness. Any blocking failure holds the whole batch.",
-    guarantees: ["The same SQL predicates drive detection and quarantine — they cannot diverge", "1M rows audited by 13 checks in ~0.7 s (docs/benchmarks.md)"],
+    guarantees: ["The same SQL predicates drive detection and quarantine, they cannot diverge", "1M rows audited by 13 checks in ~0.7 s (docs/benchmarks.md)"],
     code: ["services/contracts.py", "services/quality.py", "pipelines/contracts/*.yaml"], live: { href: "/pipelines/ingest_orders", label: "ingest_orders" } },
   { id: "clean", lane: "data", col: 4, title: "Clean (published)", sub: "one file per batch", icon: Layers,
     what: "Only batches that pass every blocking check are published. One partition file per batch means a remediated batch replaces exactly its own partition.",
     guarantees: ["No partial publication outside an approved remediation", "Re-publish is idempotent"],
     code: ["services/pipelines.py · _ingest_batch"] },
   { id: "models", lane: "data", col: 5, title: "DuckDB models", sub: "4 SQL transformations", icon: Workflow,
-    what: "customer_analytics, revenue_mart, executive and inventory dashboards are rebuilt from published data after every cycle, each with a blocking row-count check. When a batch is held they rebuild from the last good data — potentially impacted, not corrupted.",
+    what: "customer_analytics, revenue_mart, executive and inventory dashboards are rebuilt from published data after every cycle, each with a blocking row-count check. When a batch is held they rebuild from the last good data, potentially impacted, not corrupted.",
     guarantees: ["Retries after unexpected errors are recorded as separate runs", "Outputs written atomically"],
     code: ["pipelines/transformations/*.sql", "services/pipelines.py · run_transform"], live: { href: "/pipelines", label: "Transformation runs" } },
   { id: "dash", lane: "data", col: 6, title: "Dashboards", sub: "business impact", icon: LayoutDashboard,
@@ -63,12 +63,12 @@ const NODES: NodeSpec[] = [
     guarantees: ["Distinguishes directly failed from merely downstream", "6 µs on 23 nodes · 10 ms on 5,000 (measured)"],
     code: ["services/lineage.py"], live: { href: "/lineage", label: "Data map" } },
   { id: "investigate", lane: "control", col: 3, title: "AI investigator", sub: "evidence-grounded", icon: Bot,
-    what: "Evidence (failed checks, sanitised samples, run history, lineage) feeds deterministic rules, then optionally a local Ollama model constrained to a JSON schema at temperature 0. Any answer citing evidence or assets that don't exist is rejected and the rules result is used — and labelled as such.",
+    what: "Evidence (failed checks, sanitised samples, run history, lineage) feeds deterministic rules, then optionally a local Ollama model constrained to a JSON schema at temperature 0. Any answer citing evidence or assets that don't exist is rejected and the rules result is used, and labelled as such.",
     guarantees: ["Untrusted dataset text is delimited and treated as data", "Evaluated on 16 labelled cases + a prompt-injection probe"],
     code: ["services/investigator/*", "evaluate.py"], live: { href: "/investigator", label: "AI Investigator" } },
   { id: "validate", lane: "control", col: 4, title: "Isolated validation", sub: "allow-listed templates", icon: FlaskConical,
     what: "The model can only explain. Fixes come from four deterministic templates (quarantine, dedupe, safe cast, replay) that run on an isolated copy under remediation/<plan>, re-execute every contract check and must account for every input row.",
-    guarantees: ["Row accounting must balance — no silent loss", "Unsafe cases (conflicting payloads, >50% invalid) go to manual review"],
+    guarantees: ["Row accounting must balance, no silent loss", "Unsafe cases (conflicting payloads, >50% invalid) go to manual review"],
     code: ["services/remediation.py · validate"] },
   { id: "approve", lane: "control", col: 5, title: "Human approval", sub: "server-enforced", icon: Hand,
     what: "Execution requires an approved plan. The SHA-256 of the held batch and candidate are pinned at validation and re-checked before execution, so the data a human approved is the data that ships.",
@@ -159,10 +159,10 @@ export default function ArchitecturePage() {
         </Card>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Live platform facts">
-          <Fact label="Assets under lineage" value={k ? num(k.monitored_assets) : "—"} note="sources → dashboards" />
-          <Fact label="Pipelines" value={k ? num(k.total_pipelines) : "—"} note="5 ingestion · 4 transformation" />
-          <Fact label="Contract checks executed" value={k ? num(k.checks_executed) : "—"} note="all time, from check results" />
-          <Fact label="Pipeline runs recorded" value={k ? num(k.total_runs) : "—"} note="including retries and failures" />
+          <Fact label="Assets under lineage" value={k ? num(k.monitored_assets) : "-"} note="sources → dashboards" />
+          <Fact label="Pipelines" value={k ? num(k.total_pipelines) : "-"} note="5 ingestion · 4 transformation" />
+          <Fact label="Contract checks executed" value={k ? num(k.checks_executed) : "-"} note="all time, from check results" />
+          <Fact label="Pipeline runs recorded" value={k ? num(k.total_runs) : "-"} note="including retries and failures" />
         </section>
 
         <section className="grid gap-5 lg:grid-cols-3">
@@ -172,7 +172,7 @@ export default function ArchitecturePage() {
         </section>
 
         <Card>
-          <CardHeader title="Stack" description="Free, local-first, and chosen for a single-machine prototype — see docs/engineering-decisions.md" />
+          <CardHeader title="Stack" description="Free, local-first, and chosen for a single-machine prototype, see docs/engineering-decisions.md" />
           <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-4">
             <Stack title="Data" items={["DuckDB", "Parquet (zstd)", "PyArrow", "NumPy", "YAML contracts"]} />
             <Stack title="Backend" items={["Python 3.13", "FastAPI", "Pydantic v2", "SQLAlchemy 2 + Alembic", "SQLite (WAL)", "SSE"]} />

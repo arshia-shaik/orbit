@@ -9,7 +9,7 @@
 5. Validate the response against the schema.
 6. Verify every cited evidence ID / asset exists (grounding); reject otherwise.
 7. Persist the diagnosis with an honest ``engine`` label ("llm" or "rules") and propose
-   a remediation chosen by the deterministic recommender — never by the model.
+   a remediation chosen by the deterministic recommender, never by the model.
 """
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def investigate(session: Session, incident_id: str, actor: str, use_llm: bool | 
         audit.record(session, actor=audit.INVESTIGATOR, action="investigation.completed", entity_type="investigation",
                      entity_id=inv.id, incident_id=inc.id,
                      message=(f"Diagnosis by {'LLM (' + str(model) + ')' if engine == 'llm' else 'deterministic rules'}"
-                              + (f" — fallback: {fallback_reason}" if engine == "rules" and fallback_reason else "")),
+                              + (f", fallback: {fallback_reason}" if engine == "rules" and fallback_reason else "")),
                      payload={"engine": engine, "confidence": diagnosis.confidence, "ai_decision_id": decision.id})
 
         # 7. remediation proposal (deterministic)

@@ -1,4 +1,4 @@
-"""Benchmark suite — measures real timings on this machine and writes docs/benchmarks.md.
+"""Benchmark suite, measures real timings on this machine and writes docs/benchmarks.md.
 
     uv run python -m orbit.bench --sizes 10000,100000,1000000
 
@@ -57,7 +57,7 @@ def machine() -> dict[str, str]:
             mem = f"{st.ullTotalPhys / 2**30:.1f} GiB"
         else:
             mem = f"{os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2**30:.1f} GiB"
-    except Exception:  # noqa: BLE001 — informational only
+    except Exception:  # noqa: BLE001, informational only
         pass
     return {
         "OS": f"{platform.system()} {platform.release()} ({platform.machine()})",

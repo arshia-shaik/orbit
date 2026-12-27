@@ -51,7 +51,7 @@ function renderBody(ev: Evidence): ReactNode {
     case "RUN_METADATA":
       return <KeyValue items={[
         ["Run", <Link key="r" href={`/runs/${p.run_id}`} className="font-mono text-xs text-accent hover:underline">{p.run_id}</Link>],
-        ["Pipeline", <Mono key="p">{p.pipeline_id}</Mono>], ["Batch", <Mono key="b">{p.batch_id ?? "— (no batch landed)"}</Mono>],
+        ["Pipeline", <Mono key="p">{p.pipeline_id}</Mono>], ["Batch", <Mono key="b">{p.batch_id ?? "none (no batch landed)"}</Mono>],
         ["Business date", bizDate(p.business_date)], ["Input rows", num(p.input_rows)], ["Trigger · attempt", `${p.trigger} · #${p.attempt}`],
       ]} />;
     case "LINEAGE_IMPACT":
@@ -100,7 +100,7 @@ function renderBody(ev: Evidence): ReactNode {
       );
     default:
       return <KeyValue items={Object.entries(p).filter(([, v]) => typeof v !== "object" || v === null)
-        .map(([k, v]) => [titleCase(k), <span key={k} className="text-text-2">{String(v ?? "—")}</span>])} />;
+        .map(([k, v]) => [titleCase(k), <span key={k} className="text-text-2">{String(v ?? "-")}</span>])} />;
   }
 }
 
@@ -133,7 +133,7 @@ function FailedCheck({ p }: { p: Record<string, any> }) {
         ) : (
           <>
             <Metric label="Failing rows" value={num(p.failed_rows)} tone="critical" />
-            <Metric label="Of batch" value={rate != null ? pct(rate, 2) : "—"} />
+            <Metric label="Of batch" value={rate != null ? pct(rate, 2) : "-"} />
           </>
         )}
         {p.check_type !== "VOLUME" && <Metric label="Rows in batch" value={num(p.total_rows || null)} />}
@@ -215,8 +215,8 @@ function SchemaDiff({ p }: { p: Record<string, any> }) {
             return (
               <tr key={n} className={cn("border-t border-border/70", status !== "ok" && "bg-critical/[0.06]")}>
                 <td className="px-3 py-1.5 font-mono text-text">{n}</td>
-                <td className="px-3 py-1.5 font-mono text-text-2">{e ?? "—"}</td>
-                <td className={cn("px-3 py-1.5 font-mono", status === "ok" ? "text-text-2" : "font-semibold text-critical")}>{o ?? "—"}</td>
+                <td className="px-3 py-1.5 font-mono text-text-2">{e ?? "-"}</td>
+                <td className={cn("px-3 py-1.5 font-mono", status === "ok" ? "text-text-2" : "font-semibold text-critical")}>{o ?? "-"}</td>
                 <td className="px-3 py-1.5 text-right">
                   {status === "ok" ? <span className="text-faint">match</span> : <Badge tone="critical">{status}</Badge>}
                 </td>

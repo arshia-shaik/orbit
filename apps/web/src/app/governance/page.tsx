@@ -213,7 +213,7 @@ function Log({ decisions, current, onSelect }: { decisions: AIDecision[]; curren
               className={cn("cursor-pointer border-b border-border/70 align-top transition-colors last:border-0 hover:bg-surface-2",
                 d.id === current && "bg-accent/[0.06] shadow-[inset_2px_0_0_var(--accent)]")}>
               <td className="whitespace-nowrap px-5 py-3 text-xs text-muted">{ago(d.created_at)}</td>
-              <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-text-2">{d.incident_id ?? "—"}</td>
+              <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-text-2">{d.incident_id ?? "-"}</td>
               <td className="px-3 py-3"><Answered d={d} /></td>
               <td className="px-5 py-3 text-[12.5px] leading-snug text-text-2">{why(d)}</td>
             </tr>
@@ -265,8 +265,8 @@ function Details({ d }: { d: AIDecision }) {
 
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-border pt-3 text-[12px]">
         <dt className="text-faint">Cost</dt><dd className="text-right tabular text-text-2">{usd(d.cost_usd)}{d.reference_cost_usd > 0 && <span className="text-faint"> (cloud: {usd(d.reference_cost_usd)})</span>}</dd>
-        <dt className="text-faint">Size</dt><dd className="text-right tabular text-text-2">{d.input_tokens ? `${num(d.input_tokens + d.output_tokens)} tokens` : "—"}</dd>
-        <dt className="text-faint">Request ID</dt><dd className="truncate text-right font-mono text-text-2" title={d.fingerprint ?? "No request was built"}>{d.fingerprint ? d.fingerprint.slice(0, 16) : "—"}</dd>
+        <dt className="text-faint">Size</dt><dd className="text-right tabular text-text-2">{d.input_tokens ? `${num(d.input_tokens + d.output_tokens)} tokens` : "-"}</dd>
+        <dt className="text-faint">Request ID</dt><dd className="truncate text-right font-mono text-text-2" title={d.fingerprint ?? "No request was built"}>{d.fingerprint ? d.fingerprint.slice(0, 16) : "-"}</dd>
         <dt className="text-faint">Rules version</dt><dd className="text-right font-mono text-text-2" title={d.policy_sha256}>v{d.policy_version}</dd>
       </dl>
       {d.incident_id && <Link className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline" href={`/incidents/${d.incident_id}`}>Open {d.incident_id} <ArrowRight className="h-3 w-3" /></Link>}

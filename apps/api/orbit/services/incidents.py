@@ -170,7 +170,7 @@ def open_incidents_for_failures(
     arrived_at: datetime | None,
     simulation_id: str | None,
 ) -> list[Incident]:
-    """Group blocking failures by (asset, category) and open — or de-duplicate — incidents."""
+    """Group blocking failures by (asset, category) and open, or de-duplicate, incidents."""
     failures = [o for o in outcomes if o.blocking_failure]
     if not failures:
         return []

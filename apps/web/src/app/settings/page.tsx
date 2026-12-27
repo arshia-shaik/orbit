@@ -41,7 +41,7 @@ export default function SettingsPage() {
             </div>
           </Card>
           <Card>
-            <CardHeader title="Synthetic data profile" description="Deterministic — the same seed reproduces identical batches" />
+            <CardHeader title="Synthetic data profile" description="Deterministic, the same seed reproduces identical batches" />
             <div className="border-t border-border px-5 py-4">
               {!s.data ? <Skeleton className="h-32" /> : (
                 <KeyValue items={[
@@ -56,7 +56,7 @@ export default function SettingsPage() {
             </div>
           </Card>
           <Card className="lg:col-span-2">
-            <CardHeader title="Data contracts" description="pipelines/contracts/*.yaml — the single source of truth for schema, quality checks and remediation safety" />
+            <CardHeader title="Data contracts" description="pipelines/contracts/*.yaml, the single source of truth for schema, quality checks and remediation safety" />
             <div className="overflow-x-auto border-t border-border">
               <table className="w-full text-[13px]">
                 <thead><tr className="text-left text-[11px] uppercase tracking-wider text-faint">{["Contract", "Version", "Owner", "Cadence", "Columns", "Primary key"].map((x) => <th key={x} className="px-5 py-2.5 font-medium">{x}</th>)}</tr></thead>

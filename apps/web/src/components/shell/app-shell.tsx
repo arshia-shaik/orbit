@@ -79,7 +79,7 @@ function ReadOnlyBanner() {
   if (!data?.read_only) return null;
   return (
     <div role="status" className="border-b border-warning/30 bg-warning/10 px-4 py-1.5 text-center text-xs text-warning sm:px-6">
-      Read-only showcase — you are viewing <b>recorded</b> data from a local ORBIT run. Pipelines are not executing live and actions are disabled.
+      Read-only showcase, you are viewing <b>recorded</b> data from a local ORBIT run. Pipelines are not executing live and actions are disabled.
     </div>
   );
 }

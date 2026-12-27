@@ -1,4 +1,4 @@
-# ORBIT web console — Next.js standalone build
+# ORBIT web console, Next.js standalone build
 FROM node:22-alpine AS deps
 WORKDIR /app
 RUN corepack enable

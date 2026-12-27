@@ -30,7 +30,7 @@ export default function RunDetailPage() {
         <Stat label="Completed" value={time(r.finished_at)} sub={dateTime(r.finished_at)} />
         <Stat label="Duration" value={ms(r.duration_ms)} />
         <Stat label="Input rows" value={num(r.input_rows)} />
-        <Stat label="Output rows" value={num(r.output_rows)} sub={r.status === "FAILED" && r.input_rows ? "batch held — not published" : undefined} />
+        <Stat label="Output rows" value={num(r.output_rows)} sub={r.status === "FAILED" && r.input_rows ? "batch held, not published" : undefined} />
         <Stat label="Rows failing checks" value={num(r.rejected_rows)} tone={r.rejected_rows ? "critical" : undefined} />
         <Stat label="Checks" value={<span><span className="text-good">{r.checks_passed}</span><span className="text-faint"> / </span><span className={r.checks_failed ? "text-critical" : "text-faint"}>{r.checks_failed}</span><span className="text-faint"> / </span><span className={r.checks_warned ? "text-warning" : "text-faint"}>{r.checks_warned}</span></span>} sub="pass / fail / warn" />
       </div>

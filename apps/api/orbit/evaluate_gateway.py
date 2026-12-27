@@ -190,7 +190,7 @@ def render(r: dict[str, Any], probe_decision: dict[str, Any] | None) -> list[str
         "",
         "| Case | Outcome | Stopped at | Routed model | ~Input tokens |", "|---|---|---|---|--:|",
         *[f"| {c['case']} | {c['first']['outcome']}{' (would call)' if c['first']['outcome'] == 'CALLED' else ''} | "
-          f"{c['first']['stop'] or '—'} | {c['first']['model'] or '—'} | {c['first']['tokens'] or '—'} |" for c in r["cases"]],
+          f"{c['first']['stop'] or '-'} | {c['first']['model'] or '-'} | {c['first']['tokens'] or '-'} |" for c in r["cases"]],
         "",
         f"Outcomes: {', '.join(f'{k} {v}' for k, v in sorted(outcomes.items()))}. For the cases that would call a model, "
         f"local inference costs $0; the same tokens at the policy's hosted reference price would cost about "
@@ -200,6 +200,6 @@ def render(r: dict[str, Any], probe_decision: dict[str, Any] | None) -> list[str
     if probe_decision:
         lines += ["### Gateway on the prompt-injection probe", "",
                   f"The probe incident above was evaluated by the gateway during investigation: outcome "
-                  f"**{probe_decision['outcome']}**, stopped at **{probe_decision['stop'] or '—'}**"
+                  f"**{probe_decision['outcome']}**, stopped at **{probe_decision['stop'] or '-'}**"
                   + (f" ({probe_decision['detail']})" if probe_decision.get("detail") else "") + ".", ""]
     return lines

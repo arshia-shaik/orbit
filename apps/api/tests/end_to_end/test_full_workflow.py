@@ -72,7 +72,7 @@ def test_detect_investigate_remediate_verify(client):
     assert final["incident"]["status"] == "RESOLVED" and final["incident"]["resolved_at"]
     assert final["plans"][0]["execution"]["verification"]["passed"] is True
     status = {n["id"]: n["health"]["status"] for n in client.get("/api/lineage").json()["nodes"]}
-    assert status["orders_raw"] == "FAILED"  # the unrepaired schema-drift incident is still open — honest
+    assert status["orders_raw"] == "FAILED"  # the unrepaired schema-drift incident is still open, honest
     client.post(f"/api/incidents/{inc['id']}/resolve", json={"note": "Upstream confirmed legacy IDs; batch stays held"})
     status = {n["id"]: n["health"]["status"] for n in client.get("/api/lineage").json()["nodes"]}
     assert set(status.values()) == {"HEALTHY"}

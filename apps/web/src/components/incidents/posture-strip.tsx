@@ -18,7 +18,7 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-/** Incident posture computed client-side from the persisted incident records — no separate metrics. */
+/** Incident posture computed client-side from the persisted incident records, no separate metrics. */
 export function posture(items: Incident[]) {
   const open = items.filter((i) => i.status !== "RESOLVED");
   const resolved = items.filter((i) => i.status === "RESOLVED" && i.resolved_at);

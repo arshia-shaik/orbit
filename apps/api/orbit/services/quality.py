@@ -3,7 +3,7 @@
 Checks are generated from data contracts and executed as SQL in DuckDB against an Arrow
 batch registered as ``batch``. Every check returns a :class:`CheckOutcome` with the
 observed metric, threshold, failing-row count and a *sanitised* sample of offending
-records — the raw material for incident evidence.
+records, the raw material for incident evidence.
 
 Quality checks never mutate data. The same predicates are reused by the remediation
 engine (:func:`invalid_row_predicate`) so "what failed" and "what gets quarantined" can

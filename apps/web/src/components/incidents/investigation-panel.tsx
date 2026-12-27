@@ -86,7 +86,7 @@ export function InvestigationPanel({ inv, onCite }: { inv: Investigation; onCite
         </div>
       )}
       <p className={cn("text-[10.5px] text-faint")}>
-        Confidence is a qualitative label, not a calibrated probability. Model output can only explain — remediation templates are chosen by a deterministic allow-list.
+        Confidence is a qualitative label, not a calibrated probability. Model output can only explain, remediation templates are chosen by a deterministic allow-list.
       </p>
     </div>
   );
