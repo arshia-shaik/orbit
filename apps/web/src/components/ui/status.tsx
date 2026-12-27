@@ -93,7 +93,13 @@ export function StatusDot({ tone, pulse, className }: { tone: Tone; pulse?: bool
   );
 }
 
-export const categoryLabel = (c: string) => titleCase(c).replace("Rate Anomaly", "-rate anomaly").replace("Null-", "Null-");
+/** Plain-language names for incident categories (the enum stays in tooltips, filters and the API). */
+const CATEGORY_LABEL: Record<string, string> = {
+  SCHEMA_DRIFT: "Format changed", DUPLICATE_KEYS: "Duplicate records", NULL_RATE_ANOMALY: "Missing values",
+  MISSING_BATCH: "Delivery missing", REFERENTIAL_INTEGRITY: "Broken references", INVALID_VALUES: "Invalid values",
+  EMPTY_OUTPUT: "Empty output", VOLUME_ANOMALY: "Partial delivery",
+};
+export const categoryLabel = (c: string) => CATEGORY_LABEL[c] ?? titleCase(c);
 
 /** Small run-history strip: one tick per run, oldest → newest. */
 export function RunStrip({ statuses, className }: { statuses: string[]; className?: string }) {

@@ -61,7 +61,7 @@ const NODES: NodeSpec[] = [
   { id: "lineage", lane: "control", col: 2, title: "Lineage impact", sub: "BFS · shortest paths", icon: GitBranch,
     what: "A 23-asset dependency graph is traversed breadth-first from every failed asset. Assets are classified FAILED, POTENTIALLY_IMPACTED, HEALTHY or UNKNOWN on every request, so the graph can never be stale.",
     guarantees: ["Distinguishes directly failed from merely downstream", "6 µs on 23 nodes · 10 ms on 5,000 (measured)"],
-    code: ["services/lineage.py"], live: { href: "/lineage", label: "Lineage Explorer" } },
+    code: ["services/lineage.py"], live: { href: "/lineage", label: "Data map" } },
   { id: "investigate", lane: "control", col: 3, title: "AI investigator", sub: "evidence-grounded", icon: Bot,
     what: "Evidence (failed checks, sanitised samples, run history, lineage) feeds deterministic rules, then optionally a local Ollama model constrained to a JSON schema at temperature 0. Any answer citing evidence or assets that don't exist is rejected and the rules result is used — and labelled as such.",
     guarantees: ["Untrusted dataset text is delimited and treated as data", "Evaluated on 16 labelled cases + a prompt-injection probe"],
@@ -91,7 +91,7 @@ export default function ArchitecturePage() {
 
   return (
     <>
-      <PageHeader eyebrow="How it works" title="Architecture"
+      <PageHeader eyebrow="How it works" title="Architecture: the system behind the dashboard"
         description="A data plane that refuses bad batches and a control plane that repairs them. Select a component to see its guarantees."
         actions={<AutopilotButton size="md" label="Watch it run" />} />
 

@@ -66,6 +66,9 @@ High → serious, Medium → warning, Low → neutral.
 * The lineage minimap is hidden below `md`, where it would cover the graph.
 
 ## Copy rules
+* **Plain language first.** The Overview has to make sense to someone who has never heard of a data contract. It says what ORBIT does in one sentence, gives the status as a verdict ("Your data is healthy", "1 problem needs your attention") and offers one obvious next action. Engineer vocabulary (pass rates, detection latency, durations) lives in the collapsed **Detailed metrics** section and on the detail pages.
+* Incident categories show plain names (Duplicate records, Partial delivery, Broken references…); the enum stays in the API. Layers are called sources → raw → cleaned → jobs → reports → dashboards, with a tooltip for each. The activity feed names actors ("Fix engine", "You") and drops internal IDs, which remain in the audit API.
+* The sidebar uses task names: Monitor / Respond / Learn & configure, "Data map" (lineage), "How it works" (architecture).
 * A page description is one sentence that says what the page is for. Mechanism detail lives in the page itself (cards, tooltips, the Architecture page) and in `docs/`.
 
 ## Interaction patterns

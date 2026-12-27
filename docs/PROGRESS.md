@@ -25,6 +25,7 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ✅ Architecture page: interactive data-plane / control-plane diagram with guarantees and code paths
 - ✅ Mission Control hero: platform verdict, orbit map of all 23 assets (live health) and a per-layer ledger
 - ✅ Visual system: glass surfaces with cursor spotlight, aurora backdrop, Space Grotesk display type, count-up KPIs, glowing lineage/lifecycle state; status green re-validated for colour-vision deficiency
+- ✅ Overview rewritten for first-time viewers: plain-language verdict and next action, a live four-step "How ORBIT works" strip that doubles as navigation, a map legend, readable activity, engineer metrics collapsed, plain category and layer names, task-named sidebar
 - ✅ Design review pass: mobile card layouts for incidents and pipelines, incident posture strip (open, critical + high, resolved, median time to resolve, median detection), one-line page descriptions, no wrapping in the pipelines table, lineage minimap hidden on phones
 
 ## P2: advanced

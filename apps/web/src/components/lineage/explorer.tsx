@@ -29,7 +29,7 @@ export function LineageExplorer() {
   const q = useQuery({ queryKey: ["lineage"], queryFn: api.lineage });
   return (
     <>
-      <PageHeader eyebrow="Lineage Explorer" title="Data dependency graph"
+      <PageHeader eyebrow="Data map" title="Where every table comes from and what it feeds"
         description="Every asset from source system to dashboard. Select a node to trace what it feeds and what feeds it." />
       {q.isError ? <Card><ErrorState error={q.error} retry={() => q.refetch()} /></Card>
         : !q.data ? <Skeleton className="h-[680px] rounded-xl" />

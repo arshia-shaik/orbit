@@ -157,9 +157,9 @@ function TopBar({ onSearch, onMenu }: { onSearch: () => void; onMenu: () => void
   const critical = (overview?.kpis.active_by_severity.CRITICAL ?? 0) + (overview?.kpis.active_by_severity.HIGH ?? 0);
   const sys = isError ? { tone: "critical" as const, label: "API offline" }
     : !health && !overview ? { tone: "neutral" as const, label: "Connecting" }
-    : critical > 0 ? { tone: "critical" as const, label: `${active} active incident${active === 1 ? "" : "s"}` }
-    : active > 0 ? { tone: "warning" as const, label: `${active} active incident${active === 1 ? "" : "s"}` }
-    : { tone: "good" as const, label: "All systems operational" };
+    : critical > 0 ? { tone: "critical" as const, label: `${active} problem${active === 1 ? "" : "s"} need${active === 1 ? "s" : ""} attention` }
+    : active > 0 ? { tone: "warning" as const, label: `${active} open problem${active === 1 ? "" : "s"}` }
+    : { tone: "good" as const, label: "Data healthy" };
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-bg/40 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
@@ -178,7 +178,7 @@ function TopBar({ onSearch, onMenu }: { onSearch: () => void; onMenu: () => void
         <Tip content={<span>Business date is the sandbox&apos;s logical clock. Last platform cycle finished {time(health.workspace.last_sync_at)}.</span>}>
           <div className="hidden items-center gap-1.5 text-xs text-muted xl:flex">
             <Activity className="h-3.5 w-3.5 text-faint" />
-            Last sync {ago(health.workspace.last_sync_at)} · business date
+            Checked {ago(health.workspace.last_sync_at)} · data for
             <span className="font-medium text-text-2">{bizDate(health.workspace.business_date)}</span>
           </div>
         </Tip>

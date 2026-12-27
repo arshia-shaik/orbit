@@ -10,16 +10,16 @@ import type { LineageNode } from "@/lib/types";
  * The platform as an orbital system: every lineage asset is a satellite on the ring of its
  * layer — sources on the outside, dashboards closest to the core — coloured by the health
  * the backend computed for it. Data "falls inward" along the spokes. Hover pauses the orbit
- * and shows the asset in the core; click opens it in the Lineage Explorer.
+ * and shows the asset in the core; click opens it in the Data map.
  */
 const S = 440, C = S / 2;
 export const RINGS = [
-  { type: "SOURCE", label: "sources", r: 200, period: 140, dir: 1 },
-  { type: "RAW", label: "raw", r: 170, period: 120, dir: -1 },
-  { type: "CURATED", label: "curated", r: 140, period: 100, dir: 1 },
-  { type: "TRANSFORMATION", label: "models", r: 110, period: 84, dir: -1 },
-  { type: "ANALYTICS", label: "marts", r: 82, period: 64, dir: 1 },
-  { type: "DASHBOARD", label: "BI", r: 58, period: 52, dir: -1 },
+  { type: "SOURCE", label: "sources", help: "Source systems: where data comes from (shop, payments, warehouse)", r: 200, period: 140, dir: 1 },
+  { type: "RAW", label: "raw", help: "Raw copies: each delivery exactly as it arrived, never edited", r: 170, period: 120, dir: -1 },
+  { type: "CURATED", label: "cleaned", help: "Cleaned tables: deliveries that passed every check", r: 140, period: 100, dir: 1 },
+  { type: "TRANSFORMATION", label: "jobs", help: "Jobs: SQL steps that combine cleaned tables", r: 110, period: 84, dir: -1 },
+  { type: "ANALYTICS", label: "reports", help: "Reports: business tables such as revenue per day", r: 82, period: 64, dir: 1 },
+  { type: "DASHBOARD", label: "dashboards", help: "Dashboards: what managers actually look at", r: 58, period: 52, dir: -1 },
 ] as const;
 
 export function OrbitMap({ nodes }: { nodes: LineageNode[] }) {
