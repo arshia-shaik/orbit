@@ -218,12 +218,12 @@ function LiveRun({ d }: { d: SimulationDetail }) {
           ) : d.incidents.map((i) => (
             <Link key={i.id} href={`/incidents/${i.id}`}
               className="group flex items-center gap-3 rounded-lg border border-border bg-surface px-3.5 py-3 transition-colors hover:border-accent">
-              <span className="font-mono text-xs text-muted">{i.id}</span>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-medium text-text">{i.title}</div>
+                <div className="font-mono text-[11px] text-muted">{i.id}</div>
+                <div className="mt-0.5 truncate text-[13px] font-medium text-text">{i.title}</div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5"><SeverityBadge severity={i.severity} /><IncidentStatusBadge status={i.status} /><span className="text-[11px] text-muted">{i.impacted_count} downstream assets at risk</span></div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">Investigate <ArrowUpRight className="h-3.5 w-3.5" /></span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent">Investigate <ArrowUpRight className="h-3.5 w-3.5" /></span>
             </Link>
           ))}
           {Object.keys(s.injection).length > 0 && s.scenario !== "healthy" && (
