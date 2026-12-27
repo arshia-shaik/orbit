@@ -65,6 +65,15 @@ This page summarises the conventions and every endpoint.
 | POST | `/api/remediations/{id}/reject` | body `{"reason"}` → incident to MANUAL_REVIEW |
 | POST | `/api/remediations/{id}/execute` | requires APPROVED; publishes, replays downstream models, verifies, rolls back on failure |
 
+### AI governance
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/ai/policy` | active gateway policy (version, SHA-256, rules) and the model registry with residency verdicts |
+| GET | `/api/ai/summary` | totals from the decision ledger: outcomes, calls avoided, redactions, injection flags, spend vs hosted reference, tokens today vs budget |
+| GET | `/api/ai/decisions?incident_id=&outcome=` | paginated decision ledger, newest first |
+| GET | `/api/ai/decisions/{id}` | one decision with its full step trace |
+| POST | `/api/ai/dry-run` | body `{"incident_id"}` → what the gateway would do; calls nothing, writes nothing (allowed in read-only mode) |
+
 ### Chaos Lab
 | Method | Path | Description |
 |---|---|---|

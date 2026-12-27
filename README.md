@@ -48,6 +48,8 @@ you to approve** the fix, because nothing executes without a human. The full run
 | **Chaos Lab**: six seeded scenarios × three intensities, with live progress from the audit stream. | **AI Investigator**: labelled *rules-based* when no LLM is available. Provenance is never faked. |
 | ![Guided demo](docs/screenshots/guided-demo.png) | ![Architecture](docs/screenshots/architecture.png) |
 | **Guided demo**: real API calls with live narration; it pauses for human approval before anything executes. | **Architecture page**: an interactive system diagram; each component lists its guarantees and source files. |
+| ![AI Governance](docs/screenshots/ai-governance.png) | |
+| **AI Governance**: the deterministic gate chain every model call passes, the decision ledger with per-step traces, the policy, the model registry and a side-effect-free dry run. | |
 
 ---
 
@@ -174,6 +176,27 @@ evidence ─► deterministic rules ─► delimited context ─► Ollama (JSON
 * **Explain, never act.** The model chooses nothing. Remediation templates come from a deterministic allow-list and need human approval.
 * **Honest provenance.** With no model available, the UI says *Rules-based (deterministic)* and shows the reason. Confidence is a qualitative label, **not** a calibrated probability.
 
+### AI gateway: deterministic governance around the model
+
+No model decides whether a model is called. Every request passes a policy chain defined in
+[`pipelines/ai/policy.yaml`](pipelines/ai/policy.yaml), and every verdict is written to an
+append-only `ai_decisions` ledger:
+
+```
+enabled ─► need gate ─► injection screen ─► redaction ─► budget ─► routing ─► cache ─► availability ─► call ─► grounding
+              │              │                  │           │          │         │
+   rules already     suspicious evidence   secret found   over cap   no allowed  same fingerprint
+   confident: skip   → rules only          → deny         → deny     model → deny → replay, no call
+```
+
+* **Need gate.** The rule engine always runs first. When it is already highly confident, the model is skipped. It would add cost and variance, not information.
+* **Safe by construction.** Emails, phone numbers, Luhn-checked card numbers, IPs and credentials are redacted from the prompt; a credential denies the call outright. Untrusted evidence is screened for injection patterns and, if flagged, routed to rules only.
+* **Local by policy.** Residency allows only `local` inference. A hosted model sits in the registry as a price reference and is visibly *blocked*.
+* **Cheapest model that fits.** Severity sets a minimum tier, and the router picks the cheapest allowed model whose context window fits. A cheaper model that isn't pulled falls through to the next one.
+* **Reproducible.** Temperature 0, a fixed seed, and a SHA-256 fingerprint of policy + model + prompt + sampling. An identical request is replayed from the cache byte-for-byte, even with the model offline.
+* **Low cost, measured.** Per-call and daily token budgets. Each decision records tokens, the actual cost ($0 locally) and what a hosted model would have cost at the policy's reference price.
+* **Auditable.** The policy file's SHA-256 is stamped on every decision. `POST /api/ai/dry-run` shows what the gateway *would* do for an incident without calling or writing anything.
+
 ## Remediation safety model
 
 | Guarantee | How it is enforced |
@@ -248,9 +271,9 @@ streaming sources · RBAC and SSO approvals · LLM evaluation with a pulled mode
 ```
 apps/api/        FastAPI app, data plane, services, Alembic migrations, tests
   orbit/services/  generator · contracts · quality · pipelines · orchestrator · lineage
-                   incidents · investigator/ · remediation · simulator · metrics
+                   incidents · investigator/ · ai_gateway/ · remediation · simulator · metrics
 apps/web/        Next.js console (App Router, TanStack Query, React Flow, Recharts)
-pipelines/       contracts/*.yaml (data contracts) · transformations/*.sql (DuckDB models)
+pipelines/       contracts/*.yaml (data contracts) · transformations/*.sql (DuckDB models) · ai/policy.yaml
 docs/            architecture · api · demo script · decisions · benchmarks · evaluation · deployment
 infra/docker/    Dockerfiles;  docker-compose.yml at the root
 ```

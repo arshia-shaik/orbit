@@ -57,6 +57,8 @@ High → serious, Medium → warning, Low → neutral.
 
 * **Incident posture strip.** Above the incident table: open, critical + high open, resolved, median time to resolve (detected → verified fix) and median detection latency. It is computed in the browser from the persisted incident records (the API's 200-row page; the caption says when that is a sample), so it adds no new metric source.
 
+* **Gate chain (AI Governance).** Ten gates in order, each counting how many decisions passed it and how many it stopped. A gate that stopped requests glows in its verdict colour (accent for a cost-saving skip, critical for a deny or failure), and outcome chips sum the ledger. The decision trace beside the ledger is a vertical stepper; gates after the stopping point render dashed as "not reached", so a trace never implies a check ran when it didn't.
+
 ## Responsive rules
 * Dense tables (incidents, pipelines) switch to a card list below `md` (768 px) instead of scrolling sideways. Status, severity and the recent-run strip stay visible on a phone.
 * The lineage minimap is hidden below `md`, where it would cover the graph.

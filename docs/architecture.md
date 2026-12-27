@@ -211,10 +211,35 @@ opening a new incident.
 1. `evidence.collect_context` adds run logs, run history, the check's trend and a deterministic remediation-feasibility assessment, each labelled `EV-xx`.
 2. `rules.diagnose` builds a `Diagnosis` from persisted evidence only. It always runs.
 3. `llm.build_messages` wraps evidence in `<untrusted_evidence>` (spoofed tags stripped) and includes the rules findings as a trusted cross-check.
-4. `OllamaClient.diagnose` posts to `/api/chat` with `format = Diagnosis JSON schema`, `temperature 0`.
+4. The request goes through the AI gateway (§3.4.1). Only if it allows the call does `OllamaClient.diagnose` post to `/api/chat`, with `format = Diagnosis JSON schema` and the policy's sampling options.
 5. Pydantic validates the response, and `check_grounding` rejects unknown evidence IDs, unknown assets or category disagreement.
 6. The persisted `investigations` row records `engine` (`llm`/`rules`), model, latency, grounding report and fallback reason.
 7. `remediation.recommend` (deterministic) picks the template, or decides manual review.
+
+#### 3.4.1 AI gateway
+
+`services/ai_gateway/` wraps every model call in a deterministic policy chain. The policy is
+`pipelines/ai/policy.yaml`, validated by Pydantic (`policy.py`) and hashed. It reloads when the file changes.
+
+| Step | Verdicts | Rule |
+|---|---|---|
+| enabled | pass / deny | `ORBIT_OLLAMA_ENABLED` or the request's `use_llm` |
+| need | pass / skip | skip when the rule engine's confidence is in `need.skip_when_rules_confidence` (unless an operator forced the call) |
+| injection | pass / warn / deny | regex screen of untrusted evidence (`guards.INJECTION_PATTERNS`); `rules_only` denies |
+| redaction | pass / deny | email, phone, payment card (Luhn), IPv4, secrets → `[REDACTED:TYPE]`; types in `deny_on` deny |
+| budget | pass / deny | estimated tokens (chars / 4) vs per-call cap and the daily budget (sum of `CALLED` decisions today) |
+| routing | pass / deny | min tier by severity, context fit, residency; sorted by cost, tier, id |
+| cache | pass / info | fingerprint = SHA-256 of policy hash, provider, model, messages, temperature, seed, output cap, schema hash |
+| availability | pass / warn / fail | first allowed candidate actually served by Ollama |
+| call | pass / fail | schema-validated JSON; provider token counts recorded when present |
+| grounding | pass / fail | `check_grounding` (also applied to cache replays) |
+
+Outcomes are `CALLED`, `CACHE_HIT`, `SKIPPED`, `DENIED` and `FAILED`. Anything other than a grounded
+`CALLED`/`CACHE_HIT` is answered by the rule engine. Each evaluation is one `ai_decisions` row (step trace,
+redaction and injection counts, tokens, cost, reference cost, fingerprint, policy version + SHA-256),
+plus an `ai.decision` audit event by `system:ai-gateway`. Validated responses are stored in
+`ai_response_cache`, keyed by fingerprint. The dry run executes the same chain up to (not including) the
+call, then rolls back the session.
 
 ### 3.5 Remediation engine
 

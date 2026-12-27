@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowLeft, Bot, CheckCheck, ExternalLink, FlaskConical, GitBranch, Play, ShieldCheck, ThumbsDown, ThumbsUp, Wrench,
+  ArrowLeft, Bot, CheckCheck, ExternalLink, FlaskConical, GitBranch, Play, Scale, ShieldCheck, ThumbsDown, ThumbsUp, Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -75,7 +75,8 @@ export default function IncidentWorkbench() {
         <div className="min-w-0 space-y-5">
           <Card id="investigation" className="scroll-mt-4">
             <CardHeader title="AI investigation" icon={<Bot className="h-3.5 w-3.5 text-accent-2" />}
-              description="Evidence → deterministic rules → optional local LLM → grounding check" />
+              description="Evidence → deterministic rules → AI gateway policy → optional local LLM → grounding check"
+              action={inv ? <Link href={`/governance?incident=${inc.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"><Scale className="h-3.5 w-3.5" /> Gateway trace</Link> : undefined} />
             <div className="border-t border-border px-5 py-4">
               {inv ? <InvestigationPanel inv={inv} onCite={cite} /> : (
                 <EmptyState icon={<Bot className="h-4.5 w-4.5" />} title="Not investigated yet"

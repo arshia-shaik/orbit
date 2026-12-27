@@ -239,6 +239,7 @@ class AIGateway:
                                                        response=r.raw or "", output_tokens=out_tokens, hits=0))
             d.latency_ms = (time.perf_counter() - t0) * 1000
             return res
+        step("availability", "fail", f"No allowed model is being served, so the rule engine answers ({last_err})")
         return stop("FAILED", last_err)
 
     def finalize(self, res: GatewayResult, *, engine: str, investigation_id: str | None = None,

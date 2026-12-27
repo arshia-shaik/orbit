@@ -47,6 +47,16 @@ selection is deterministic (`remediation.recommend`). If the LLM is down, slow, 
 ungrounded, the rules diagnosis is used **and labelled as such**. This keeps the system safe even
 with a weak local model, and keeps the evaluation honest.
 
+## D7a. A deterministic gateway decides whether, where and how a model runs
+Trusting a model to be safe is not a control. The gateway (`services/ai_gateway/`) is plain code
+driven by a versioned YAML policy: it can skip the model when the rules already know the answer,
+refuse prompts containing credentials or injection attempts, keep inference local, cap tokens,
+choose the cheapest model that fits, and replay identical requests from a content-addressed
+cache. Every verdict is persisted, so "why did (or didn't) the AI run here?" always has a recorded,
+reproducible answer. Trade-offs: regex redaction is conservative and pattern-based rather than an
+NER model (a model judging what to hide from a model would defeat the purpose), and token counts are
+estimates until the provider reports real ones.
+
 ## D8. "Self-healing" means validated recovery, not autonomy
 Every remediation needs a human approval recorded in the audit log. Unsafe cases (non-castable
 drift, unrecoverable missing data, >50% invalid rows) go to manual review by design.

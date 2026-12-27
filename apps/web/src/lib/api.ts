@@ -1,4 +1,5 @@
 import type {
+  AIDecision, AIPolicy, AISummary, DryRun,
   AssetDetail, AuditEvent, Health, Incident, IncidentDetail, Investigation, LineageGraph, Overview, Page,
   Pipeline, Plan, Execution, Run, RunDetail, RuntimeSettings, Scenario, Simulation, SimulationDetail, Traversal,
 } from "./types";
@@ -65,6 +66,14 @@ export const api = {
   simulation: (id: string) => request<SimulationDetail>(`/api/simulations/${id}`),
   simulate: (scenario: string, intensity: string, seed?: number) => post<Simulation>("/api/simulations", { scenario, intensity, seed }),
   reset: () => post<{ business_date: string; batches: number }>("/api/demo/reset"),
+  aiPolicy: () => request<AIPolicy>("/api/ai/policy"),
+  aiSummary: () => request<AISummary>("/api/ai/summary"),
+  aiDecisions: (params: Record<string, string | number | undefined> = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => v !== undefined && v !== "" && q.set(k, String(v)));
+    return request<Page<AIDecision>>(`/api/ai/decisions?${q}`);
+  },
+  aiDryRun: (incidentId: string) => post<DryRun>("/api/ai/dry-run", { incident_id: incidentId }),
   audit: (params: Record<string, string | number> = {}) =>
     request<Page<AuditEvent>>(`/api/audit?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
 };

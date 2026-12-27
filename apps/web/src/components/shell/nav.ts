@@ -1,4 +1,4 @@
-import { Blocks, Bot, FlaskConical, GitBranch, LayoutDashboard, Settings, ShieldAlert, Workflow } from "lucide-react";
+import { Blocks, Bot, FlaskConical, GitBranch, LayoutDashboard, Scale, Settings, ShieldAlert, Workflow } from "lucide-react";
 
 export const NAV_GROUPS = [
   { label: "Observe", items: [
@@ -9,6 +9,7 @@ export const NAV_GROUPS = [
   { label: "Respond", items: [
     { href: "/incidents", label: "Incidents", icon: ShieldAlert },
     { href: "/investigator", label: "AI Investigator", icon: Bot },
+    { href: "/governance", label: "AI Governance", icon: Scale },
     { href: "/chaos", label: "Chaos Lab", icon: FlaskConical },
   ] },
   { label: "Platform", items: [

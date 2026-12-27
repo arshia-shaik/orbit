@@ -25,11 +25,12 @@ The Next.js console has an interactive React Flow lineage graph. Tested end to e
 
 **AI engineering**
 - Built an evidence-grounded incident investigator: deterministic diagnostic rules plus an optional **local LLM (Ollama)** with JSON-schema-constrained output. Responses citing non-existent evidence or assets are rejected, and untrusted dataset text is delimited and sanitised. A prompt-injection probe is part of the evaluation.
+- Designed a **deterministic AI gateway** that every model call must pass: a versioned, SHA-256-stamped YAML policy decides *whether* a model runs at all (skipped when rules are already confident), redacts PII and denies credentials, screens untrusted evidence for prompt injection, enforces local-only residency and token budgets, routes to the cheapest local model that fits, and replays identical requests from a fingerprint cache, so results are reproducible and cost $0. Every verdict lands in an auditable decision ledger.
 - Created a labelled evaluation harness (16 failure cases) measuring category accuracy, citation grounding, safety decisions and verified recovery. It surfaced an alert-fatigue defect (lost days re-alerting forever), which I fixed with audited freshness waivers.
 
 **Backend / platform**
 - Designed a **server-enforced incident lifecycle** (10 states) and a remediation engine with isolated validation, human approval, hash-pinned inputs, database-enforced idempotency, post-execution verification and automatic rollback.
-- Shipped a FastAPI service (27 endpoints, Pydantic models, a consistent error envelope, pagination, SSE live updates, read-only showcase mode) over a 17-table **SQLAlchemy/Alembic** schema, covered by **73 automated tests** including a 12-step end-to-end recovery test, plus a browser test of the full UI flow.
+- Shipped a FastAPI service (32 endpoints, Pydantic models, a consistent error envelope, pagination, SSE live updates, read-only showcase mode) over a 19-table **SQLAlchemy/Alembic** schema, covered by **107 automated tests** including a 12-step end-to-end recovery test, plus a browser test of the full UI flow.
 
 **Frontend / product**
 - Built a dark-first operations console in **Next.js, TypeScript, Tailwind, TanStack Query, React Flow and Recharts**: KPI dashboard, interactive lineage explorer, incident workbench with cited evidence and before/after validation, and a fault-injection lab. Chart colours were validated for colour-vision deficiency and contrast.
@@ -40,6 +41,7 @@ The Next.js console has an interactive React Flow lineage graph. Tested end to e
 * **Why hold the whole batch?** Publishing "the valid 90%" silently changes a day's revenue. Partial publication only happens through an approved remediation that accounts for every row.
 * **When does ORBIT *not* auto-fix?** Non-castable schema drift (legacy IDs), unrecoverable missing data, more than 50% invalid rows, or conflicting duplicate payloads. Knowing when not to automate is the core design principle.
 * **How is the LLM kept safe?** It can only produce text, the text must cite real evidence, and actions come from a deterministic allow-list behind human approval.
+* **How do you govern the AI without trusting it?** A gateway made of plain code and a versioned policy decides whether a model is called, which one, where it runs and what data it may see. It records every verdict, and an identical request returns an identical answer from the cache. The cheapest, safest call is the one you never make, so the need gate comes first.
 * **What would change for production?** Object storage, Postgres, workers behind a queue, an orchestrator adapter (Airflow/Dagster/OpenLineage), and SSO-backed approvals. See [deployment.md](deployment.md#scaling-path).
 
 ## Verified technology list

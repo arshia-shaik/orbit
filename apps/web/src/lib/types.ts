@@ -364,3 +364,97 @@ export interface RuntimeSettings {
   contracts: { name: string; version: number; owner: string; cadence: string; columns: number; primary_key: string }[];
   max_run_retries: number;
 }
+
+// ------------------------------------------------------------------ AI governance
+export type AIOutcome = "CALLED" | "CACHE_HIT" | "SKIPPED" | "DENIED" | "FAILED";
+export type StepVerdict = "pass" | "warn" | "skip" | "deny" | "info" | "fail";
+
+export interface AIStep {
+  step: string;
+  verdict: StepVerdict;
+  detail: string;
+  counts?: Record<string, number>;
+  candidates?: string[];
+  blocked?: string[];
+  used_today?: number;
+}
+
+export interface AIDecision {
+  id: string;
+  created_at: string;
+  purpose: string;
+  incident_id: string | null;
+  investigation_id: string | null;
+  actor: string;
+  outcome: AIOutcome;
+  engine: "llm" | "rules";
+  model_id: string | null;
+  model_name: string | null;
+  location: string | null;
+  steps: AIStep[];
+  redactions: Record<string, number>;
+  injection: Record<string, number>;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  reference_cost_usd: number;
+  fingerprint: string | null;
+  policy_version: number;
+  policy_sha256: string;
+  latency_ms: number;
+}
+
+export interface AIModelSpec {
+  id: string;
+  provider: string;
+  model: string;
+  location: "local" | "remote";
+  tier: string;
+  context_tokens: number;
+  usd_per_1k_input: number;
+  usd_per_1k_output: number;
+  allowed: boolean;
+  verdict: string;
+}
+
+export interface AIPolicy {
+  name: string;
+  version: number;
+  sha256: string;
+  path: string;
+  need: { skip_when_rules_confidence: string[] };
+  redaction: { detectors: string[]; deny_on: string[] };
+  injection: { on_detect: string };
+  injection_patterns: string[];
+  residency: { allowed_locations: string[] };
+  budget: { max_input_tokens_per_call: number; max_output_tokens_per_call: number; daily_token_budget: number };
+  reproducibility: { temperature: number; seed: number; cache_responses: boolean };
+  routing: { min_tier_by_severity: Record<string, string>; tiers: string[]; reference_model: string | null };
+  models: AIModelSpec[];
+  llm_enabled: boolean;
+}
+
+export interface AISummary {
+  decisions: number;
+  by_outcome: Record<AIOutcome, number>;
+  model_calls: number;
+  calls_avoided: number;
+  values_redacted: number;
+  injection_flags: number;
+  spend_usd: number;
+  reference_spend_usd: number;
+  tokens_governed: number;
+  tokens_today: number;
+  daily_token_budget: number;
+  decisions_today: number;
+  cached_responses: number;
+  policy_version: number;
+  policy_sha256: string;
+}
+
+export interface DryRun {
+  dry_run: true;
+  outcome: AIOutcome;
+  would_use_model: boolean;
+  decision: AIDecision;
+}
