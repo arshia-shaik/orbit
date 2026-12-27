@@ -408,6 +408,51 @@ class Investigation(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
 
+# --------------------------------------------------------------------------- AI gateway
+class AIDecision(Base):
+    """One row per request the AI gateway evaluated, whether or not a model was called."""
+
+    __tablename__ = "ai_decisions"
+    __table_args__ = (Index("ix_ai_decisions_created", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    purpose: Mapped[str] = mapped_column(String(48))  # e.g. incident_diagnosis
+    incident_id: Mapped[str | None] = mapped_column(String(16), index=True)
+    investigation_id: Mapped[str | None] = mapped_column(String(40))
+    actor: Mapped[str] = mapped_column(String(64))
+    # CALLED | CACHE_HIT | SKIPPED | DENIED | FAILED
+    outcome: Mapped[str] = mapped_column(String(16), index=True)
+    engine: Mapped[str] = mapped_column(String(16))  # what produced the final answer: llm | rules
+    model_id: Mapped[str | None] = mapped_column(String(48))  # registry id
+    model_name: Mapped[str | None] = mapped_column(String(64))
+    location: Mapped[str | None] = mapped_column(String(16))
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    redactions: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
+    injection: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0)
+    reference_cost_usd: Mapped[float] = mapped_column(Float, default=0)
+    fingerprint: Mapped[str | None] = mapped_column(String(64), index=True)
+    policy_version: Mapped[int] = mapped_column(Integer)
+    policy_sha256: Mapped[str] = mapped_column(String(64))
+    latency_ms: Mapped[float] = mapped_column(Float, default=0)
+
+
+class AIResponseCache(Base):
+    """Validated model responses keyed by request fingerprint: identical request, identical answer."""
+
+    __tablename__ = "ai_response_cache"
+
+    fingerprint: Mapped[str] = mapped_column(String(64), primary_key=True)
+    model_name: Mapped[str] = mapped_column(String(64))
+    response: Mapped[str] = mapped_column(Text)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    hits: Mapped[int] = mapped_column(Integer, default=0)
+
+
 # --------------------------------------------------------------------------- remediation
 class RemediationPlan(Base):
     __tablename__ = "remediation_plans"

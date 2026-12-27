@@ -2,8 +2,10 @@
 
 1. Collect context evidence (logs, run history, check trend, remediation feasibility).
 2. Apply deterministic diagnostic rules.
-3. Build a structured, delimited incident context.
-4. If Ollama is reachable and the model is pulled, request a structured diagnosis.
+3. Hand the request to the AI gateway, which decides deterministically whether a model is
+   called at all, redacts and screens the prompt, enforces residency and budget, routes to the
+   cheapest local model that fits, and replays identical requests from its cache.
+4. If the gateway allows it, request a structured diagnosis from the routed local model.
 5. Validate the response against the schema.
 6. Verify every cited evidence ID / asset exists (grounding); reject otherwise.
 7. Persist the diagnosis with an honest ``engine`` label ("llm" or "rules") and propose
@@ -21,9 +23,10 @@ from sqlalchemy.orm import Session
 from orbit.config import get_settings
 from orbit.models import Asset, Incident, IncidentEvidence, IncidentStatus, Investigation, RemediationPlan
 from orbit.services import audit
+from orbit.services.ai_gateway.gateway import AIGateway, GatewayRequest
 from orbit.services.incidents import InvalidTransition, transition
 from orbit.services.investigator.evidence import collect_context, evidence_for_prompt
-from orbit.services.investigator.llm import OllamaClient, build_messages, check_grounding
+from orbit.services.investigator.llm import OllamaClient, check_grounding
 from orbit.services.investigator.rules import diagnose
 from orbit.services.orchestrator import PLATFORM_LOCK
 from orbit.services.pipelines import new_id
@@ -62,34 +65,29 @@ def investigate(session: Session, incident_id: str, actor: str, use_llm: bool | 
         engine, model, diagnosis, fallback_reason, grounding = "rules", None, rules_dx, None, {}
         settings = get_settings()
         want_llm = settings.ollama_enabled if use_llm is None else use_llm
-        if want_llm:
-            client = client or OllamaClient()
-            ok, why = client.available()
-            if not ok:
-                fallback_reason = why
-            else:
-                # 3–5. structured context → model → schema validation
-                messages = build_messages(
-                    {"id": inc.id, "title": inc.title, "category": inc.category, "severity": inc.severity,
-                     "asset_id": inc.asset_id},
-                    evidence_for_prompt(session, inc), rules_dx.model_dump(mode="json"))
-                res = client.diagnose(messages)
-                model = res.model
-                if res.diagnosis is None:
-                    fallback_reason = f"LLM output rejected: {res.error}"
+        # 3–5. every model call goes through the deterministic AI gateway (policy → route → call)
+        gw = AIGateway(session, client=client)
+        res = gw.run(GatewayRequest(
+            purpose="incident_diagnosis",
+            incident={"id": inc.id, "title": inc.title, "category": inc.category, "severity": inc.severity,
+                      "asset_id": inc.asset_id},
+            evidence=evidence_for_prompt(session, inc), rules_hint=rules_dx.model_dump(mode="json"),
+            rules_confidence=rules_dx.confidence, actor=actor, enabled=want_llm, forced=use_llm is True))
+        fallback_reason = res.fallback_reason
+        if res.llm is not None:
+            model = res.llm.model
+            if res.llm.diagnosis is not None:
+                # 6. grounding (also applied to cache replays: same response, same verdict)
+                assets = set(session.scalars(select(Asset.id)))
+                grounding = check_grounding(res.llm.diagnosis, {e.label for e in evidence}, assets, inc.category)
+                if grounding["valid"]:
+                    engine, diagnosis = "llm", res.llm.diagnosis
                 else:
-                    # 6. grounding
-                    assets = set(session.scalars(select(Asset.id)))
-                    grounding = check_grounding(res.diagnosis, {e.label for e in evidence}, assets, inc.category)
-                    if grounding["valid"]:
-                        engine, diagnosis = "llm", res.diagnosis
-                    else:
-                        fallback_reason = ("LLM output rejected by grounding check: "
-                                           f"unknown evidence {grounding['unknown_evidence_ids']}, "
-                                           f"unknown assets {grounding['unknown_assets']}, "
-                                           f"category match={grounding['category_matches_detector']}")
-        else:
-            fallback_reason = "LLM disabled by configuration"
+                    fallback_reason = ("LLM output rejected by grounding check: "
+                                       f"unknown evidence {grounding['unknown_evidence_ids']}, "
+                                       f"unknown assets {grounding['unknown_assets']}, "
+                                       f"category match={grounding['category_matches_detector']}")
+        llm_grounding = grounding or None
         if engine == "rules":
             grounding = {"valid": True, "cited_evidence": diagnosis.supporting_evidence, "unknown_evidence_ids": [],
                          "unknown_assets": [], "category_matches_detector": True, "note": "rule output is grounded by construction"}
@@ -100,11 +98,12 @@ def investigate(session: Session, incident_id: str, actor: str, use_llm: bool | 
                             latency_ms=(time.perf_counter() - t0) * 1000, initiated_by=actor)
         session.add(inv)
         session.flush()
+        decision = gw.finalize(res, engine=engine, investigation_id=inv.id, grounding=llm_grounding)
         audit.record(session, actor=audit.INVESTIGATOR, action="investigation.completed", entity_type="investigation",
                      entity_id=inv.id, incident_id=inc.id,
                      message=(f"Diagnosis by {'LLM (' + str(model) + ')' if engine == 'llm' else 'deterministic rules'}"
                               + (f" — fallback: {fallback_reason}" if engine == "rules" and fallback_reason else "")),
-                     payload={"engine": engine, "confidence": diagnosis.confidence})
+                     payload={"engine": engine, "confidence": diagnosis.confidence, "ai_decision_id": decision.id})
 
         # 7. remediation proposal (deterministic)
         plan = propose(session, inc, rec, inv.id, audit.INVESTIGATOR)

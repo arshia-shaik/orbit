@@ -1,0 +1,78 @@
+# ORBIT AI gateway policy.
+#
+# Every model call in ORBIT passes through the gateway, which evaluates this file step by step
+# and records each verdict in the ai_decisions ledger. The gateway itself contains no AI:
+# the same policy, evidence and model always produce the same decision and the same fingerprint.
+# The SHA-256 of this file is stamped on every decision, so a policy change is always visible.
+
+version: 3
+name: orbit-default
+
+# 1. Need gate: is a model worth calling at all?
+need:
+  # The deterministic rule engine always runs first. When it is already this confident,
+  # the model adds cost and variance without adding information, so it is not called.
+  skip_when_rules_confidence: [high]
+
+# 2. Data protection: scrubbed from the prompt before it can leave the process.
+redaction:
+  detectors: [email, phone, payment_card, ipv4, secret]
+  # A credential is never sent anywhere, even redacted: the call is denied outright.
+  deny_on: [secret]
+
+# 3. Prompt-injection screening of untrusted evidence (dataset values, log lines).
+injection:
+  # rules_only: a suspicious incident is diagnosed by the deterministic engine instead.
+  on_detect: rules_only
+
+# 4. Residency: where inference may run.
+residency:
+  allowed_locations: [local]
+
+# 5. Budget, in estimated tokens (characters / 4, rounded up).
+budget:
+  max_input_tokens_per_call: 6000
+  max_output_tokens_per_call: 1024
+  daily_token_budget: 200000
+
+# 6. Reproducibility: fixed sampling, and identical requests are served from the cache.
+reproducibility:
+  temperature: 0
+  seed: 7
+  cache_responses: true
+
+# 7. Routing: the cheapest allowed model whose tier and context window fit the request.
+routing:
+  # Severity → minimum model tier. Anything not listed needs tier "small".
+  min_tier_by_severity:
+    CRITICAL: standard
+    HIGH: standard
+  tiers: [small, standard, large]
+  # Price used to report what a hosted model would have cost for the same tokens.
+  reference_model: hosted-large
+
+models:
+  - id: local-small
+    provider: ollama
+    model: llama3.2:3b
+    location: local
+    tier: small
+    context_tokens: 8192
+    usd_per_1k_input: 0
+    usd_per_1k_output: 0
+  - id: local-standard
+    provider: ollama
+    model: llama3.1:8b
+    location: local
+    tier: standard
+    context_tokens: 8192
+    usd_per_1k_input: 0
+    usd_per_1k_output: 0
+  - id: hosted-large
+    provider: hosted-api
+    model: frontier-large (reference)
+    location: remote
+    tier: large
+    context_tokens: 128000
+    usd_per_1k_input: 0.003
+    usd_per_1k_output: 0.015

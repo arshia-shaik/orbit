@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from orbit import __version__
 from orbit.api.deps import ApiError, api_error_handler, error_response, http_error_handler
-from orbit.api.routes import catalog, incidents, platform
+from orbit.api.routes import ai, catalog, incidents, platform
 from orbit.config import get_settings
 from orbit.logging_setup import configure_logging
 
@@ -70,7 +70,7 @@ def create_app() -> FastAPI:
         response.headers["Server-Timing"] = f"app;dur={(time.perf_counter() - t0) * 1000:.1f}"
         return response
 
-    for r in (platform.router, catalog.router, incidents.router):
+    for r in (platform.router, catalog.router, incidents.router, ai.router):
         app.include_router(r)
     return app
 

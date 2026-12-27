@@ -49,6 +49,8 @@ class LLMResult:
     latency_ms: float
     error: str | None = None
     raw: str | None = None
+    input_tokens: int | None = None   # as reported by the provider, when it does
+    output_tokens: int | None = None
 
 
 _TAG = re.compile(r"</?\s*untrusted_evidence\s*>", re.IGNORECASE)
@@ -95,23 +97,28 @@ class OllamaClient:
         except (httpx.HTTPError, ValueError) as exc:
             return False, f"Ollama unreachable at {self.base_url}: {type(exc).__name__}"
 
-    def diagnose(self, messages: list[dict]) -> LLMResult:
+    def diagnose(self, messages: list[dict], options: dict[str, Any] | None = None) -> LLMResult:
+        """``options`` come from the AI gateway policy (temperature, seed, num_predict)."""
         t0 = time.perf_counter()
         try:
             with self._client(self.timeout) as c:
                 r = c.post("/api/chat", json={
                     "model": self.model, "messages": messages, "stream": False,
-                    "format": llm_json_schema(), "options": {"temperature": 0, "seed": 7},
+                    "format": llm_json_schema(), "options": options or {"temperature": 0, "seed": 7},
                 })
                 r.raise_for_status()
-                content = r.json()["message"]["content"]
+                body = r.json()
+                content = body["message"]["content"]
+                usage = (body.get("prompt_eval_count"), body.get("eval_count"))
         except (httpx.HTTPError, KeyError, ValueError) as exc:
             return LLMResult(None, self.model, (time.perf_counter() - t0) * 1000, f"request failed: {type(exc).__name__}: {exc}")
         latency = (time.perf_counter() - t0) * 1000
         try:
-            return LLMResult(Diagnosis.model_validate_json(content), self.model, latency, raw=content)
+            return LLMResult(Diagnosis.model_validate_json(content), self.model, latency, raw=content,
+                             input_tokens=usage[0], output_tokens=usage[1])
         except ValidationError as exc:
-            return LLMResult(None, self.model, latency, f"schema validation failed: {exc.error_count()} error(s)", raw=content)
+            return LLMResult(None, self.model, latency, f"schema validation failed: {exc.error_count()} error(s)",
+                             raw=content, input_tokens=usage[0], output_tokens=usage[1])
 
 
 def check_grounding(d: Diagnosis, evidence_ids: set[str], asset_ids: set[str], expected_category: str) -> dict[str, Any]:

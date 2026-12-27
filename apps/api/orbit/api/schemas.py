@@ -219,6 +219,42 @@ class InvestigationOut(ORM):
     created_at: datetime
 
 
+class AIDecisionOut(ORM):
+    id: str
+    created_at: datetime
+    purpose: str
+    incident_id: str | None
+    investigation_id: str | None
+    actor: str
+    outcome: str
+    engine: str
+    model_id: str | None
+    model_name: str | None
+    location: str | None
+    steps: list[dict[str, Any]]
+    redactions: dict[str, int]
+    injection: dict[str, int]
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    reference_cost_usd: float
+    fingerprint: str | None
+    policy_version: int
+    policy_sha256: str
+    latency_ms: float
+
+
+class DryRunRequest(BaseModel):
+    incident_id: str = Field(pattern=r"^INC-\d{4,}$")
+
+
+class DryRunOut(BaseModel):
+    dry_run: Literal[True] = True
+    outcome: str
+    would_use_model: bool
+    decision: AIDecisionOut
+
+
 class ExecutionOut(ORM):
     id: str
     plan_id: str
