@@ -12,7 +12,26 @@ import { IncidentStatusBadge, SeverityBadge, categoryLabel } from "../ui/status"
 export function IncidentTable({ incidents, compact = false }: { incidents: Incident[]; compact?: boolean }) {
   const router = useRouter();
   return (
-    <div className="overflow-x-auto">
+    <>
+    <ul className="divide-y divide-border/70 border-t border-border md:hidden">
+      {incidents.map((i) => (
+        <li key={i.id}>
+          <Link href={`/incidents/${i.id}`} className="block px-5 py-3.5 transition-colors active:bg-surface-2">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-mono text-xs text-text">{i.id}</span>
+              <span className="text-[11px] text-faint">{ago(i.detected_at)}</span>
+            </div>
+            <p className="mt-1 text-[13px] font-medium leading-snug text-text">{i.title}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <SeverityBadge severity={i.severity} />
+              <IncidentStatusBadge status={i.status} />
+              <span className="text-[11px] text-muted">{categoryLabel(i.category)} · <span className="font-mono">{i.asset_id}</span></span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+    <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[760px] text-left text-[13px]">
         <thead>
           <tr className="border-y border-border text-[11px] font-medium uppercase tracking-wider text-faint">
@@ -54,5 +73,6 @@ export function IncidentTable({ incidents, compact = false }: { incidents: Incid
         </tbody>
       </table>
     </div>
+    </>
   );
 }
