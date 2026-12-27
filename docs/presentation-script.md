@@ -71,6 +71,11 @@ at http://localhost:3000, light theme. Open the **Overview**.
 > It never pretends."
 
 ### Step 4. AI Governance (1 minute 30)
+**Demo tip:** a live AI call takes about 3 minutes on this laptop's CPU, so don't trigger one live.
+Show a decision that already used the model (filter the log to the incident that says
+"AI model" under "Answered by"), then use **Try it** on that same incident: it answers
+"replayed from cache" instantly. That shows both the real model and the reproducibility.
+
 **Click:** AI Governance.
 **Say:**
 > "This is the part I am most proud of. AI is never trusted by default. Before any AI model
@@ -83,7 +88,9 @@ at http://localhost:3000, light theme. Open the **Overview**.
 > 4. Can we trust the answer? The same question always gets the same answer, and an answer
 >    citing evidence that doesn't exist is thrown away.
 > Every decision is in this log with a one-line reason. 'Spent on AI: $0.00'. And 'Try it'
-> shows what would happen for any problem, without sending anything anywhere."
+> shows what would happen for any problem, without sending anything anywhere.
+> This one here was answered by the real model, llama3.1:8b, running on this laptop:
+> it cited five pieces of evidence, passed the check, and cost nothing."
 
 ### Step 5. Data sources (45 seconds)
 **Click:** Data sources.
@@ -183,9 +190,10 @@ incidents and fixes never need to change when a new source is added.
 | Settings? | Temperature 0 and a fixed seed, so the same question gives the same answer. The answer must match a strict JSON shape. |
 | What does AI do? | It only **writes an explanation**. It cannot change data, pick a fix or approve anything. |
 | When is it used? | Only when the rule engine is not already confident. Most of the time the rules are confident, so AI is skipped. |
-| Is a model installed here? | **No.** On this machine Ollama is not installed, so every diagnosis comes from the rules, and the screens say so. The AI path is tested with a simulated Ollama server in the automated tests. To enable it: install Ollama, run `ollama pull llama3.1:8b`, restart. |
+| Is a model installed here? | **Yes.** Ollama 0.40 with `llama3.1:8b` and `llama3.2:3b`, running on this laptop's CPU. The first real call (INC-0019, broken references) took about 3 minutes, produced a diagnosis citing 5 real evidence items, passed the grounding check, cost $0.00, and would have cost about $0.014 on a paid cloud model. Asking the same question again was answered from the cache in 0.4 seconds. |
+| How do I set it up on another machine? | Install Ollama (`winget install Ollama.Ollama` on Windows), run `ollama pull llama3.1:8b` and `ollama pull llama3.2:3b`, and restart the API. On a CPU-only machine set `ORBIT_OLLAMA_TIMEOUT_S=300` in `.env`. |
 | How is it controlled? | The **AI gateway** (`apps/api/orbit/services/ai_gateway/`) and its rules file `pipelines/ai/policy.yaml`. See the four questions above. |
-| How do we know it works? | `python -m orbit.evaluate` measures it: 95% redaction precision and recall, 16 of 16 injection attempts caught, 0 false alarms across 1,252 real log lines, 18 of 18 decisions identical when repeated. |
+| How do we know it works? | `python -m orbit.evaluate`, run with the live model: llama3.1:8b was called for 6 of 18 incidents and all 6 answers passed the grounding check. It also measures the gateway: 95% redaction precision and recall, 16 of 16 injection attempts caught, 0 false alarms across 1,252 real log lines, 18 of 18 decisions identical when repeated. |
 
 **The line to remember:** "The cheapest and safest AI call is the one you never make, so the
 first question is whether AI is needed at all."
@@ -247,6 +255,8 @@ first question is whether AI is needed at all."
 All measured by scripts in the repo, never typed by hand (`docs/benchmarks.md`, `docs/evaluation.md`):
 
 * 19 of 19 labelled failure cases detected correctly, including the healthy control.
+* With the real local model switched on: AI was called for only 6 of 18 incidents (the ones the
+  rules were unsure about), and 6 of 6 of llama3.1:8b's diagnoses cited only real evidence.
 * 18 of 18 correct safety decisions (fix automatically versus send to a human).
 * 14 of 14 automatic fixes verified after execution.
 * 1,000,000 rows checked against all contract rules in about 0.7 seconds on a laptop.
@@ -300,7 +310,8 @@ re-sent rows as extra volume. Each one is fixed and has a test.
 ## 11. Honest limitations (say them before you are asked)
 
 * The data is simulated; there is no connection to a real company system.
-* No AI model is installed on this machine, so the AI path is proven with tests, not live.
+* The AI model runs on the CPU, so a live AI diagnosis takes about 3 minutes. A GPU would make it seconds; the cache makes repeats instant.
+* The gateway's token estimate (characters divided by 4) undercounts real prompts by about 25%; the ledger records the real count after each call.
 * Single machine: SQLite and local files, not a distributed setup.
 * The volume check has no day-of-week pattern yet.
 * Cloud, orchestrator and streaming connectors are designed, not built.

@@ -37,7 +37,7 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ✅ Read-only showcase mode (API 403s + UI banner)
 - ⬜ Public hosting of the showcase (plan in docs/deployment.md)
 - ⬜ Docker images built locally: Docker Desktop was not running during development. The compose file validates, the entrypoint and standalone build were verified outside containers, and CI builds the images.
-- ⬜ LLM path against a real pulled model (tested against a mocked Ollama; no model on the dev machine)
+- ✅ LLM path against real pulled models: Ollama 0.40 with llama3.1:8b and llama3.2:3b on the dev machine (CPU). First live call: grounded diagnosis citing 5 evidence items in ~3 min, $0.00 (cloud reference ~$0.014); identical request replayed from the cache in 0.4 s. Evaluation re-run live: model called for 6 of 18 incidents, 6/6 grounded, all decisions and recoveries unchanged
 - ✅ Statistical volume-anomaly detection: robust z (median/MAD) on new distinct keys + 20% practical floor, per-contract config, partial-export scenario, archive replay with re-validation, workbench chart
 
 ## Verification log (latest)

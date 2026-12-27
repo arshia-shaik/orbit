@@ -243,8 +243,10 @@ Measured by `make bench` on a 16-core laptop. Full table and machine specs: [doc
 | 100,000 | 343 ms | 291 k rows/s |
 | 1,000,000 | 660 ms | 1.5 M rows/s |
 
-Investigator evaluation (19 labelled cases, rules engine): **19/19** correct categories, **18/18**
-grounded diagnoses, **18/18** correct safety decisions, **14/14** verified recoveries
+Investigator evaluation (19 labelled cases, run with the live local model): **19/19** correct
+categories, **18/18** grounded diagnoses, **18/18** correct safety decisions, **14/14** verified
+recoveries. The AI gateway called **llama3.1:8b** only for the 6 cases where the rules were unsure,
+and **6 of 6** model diagnoses passed the grounding check; the other 12 never needed a model
 ([docs/evaluation.md](docs/evaluation.md)). The harness found one real defect in the process:
 lost days re-alerted forever. It was fixed with audited freshness waivers. Adding partial-export cases
 later exposed a second one: replay verification ignored those waivers and rolled back a correct fix.
