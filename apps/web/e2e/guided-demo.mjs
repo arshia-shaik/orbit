@@ -8,7 +8,6 @@
 import puppeteer from "puppeteer-core";
 
 const BASE = process.env.ORBIT_WEB_URL ?? "http://localhost:3000";
-const API = process.env.ORBIT_API_URL ?? "http://localhost:8000";
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const shots = process.argv[2];
 const errors = [];

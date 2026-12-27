@@ -1,9 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "motion/react";
 import {
-  ArrowUpRight, Bot, CheckCircle2, Cpu, Database, FileSearch, Fingerprint, Lock, Scale, ShieldCheck, Sparkles, XCircle,
+  ArrowUpRight, Bot, CheckCircle2, Cpu, Database, Fingerprint, Lock, Scale, ShieldCheck, Sparkles, XCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,18 +16,16 @@ import { ApiError, api } from "@/lib/api";
 import { ago, cn } from "@/lib/format";
 
 const STAGES = [
-  { icon: Database, title: "Collect evidence", body: "Failed checks, schema diff, sanitised sample records, run logs, run history, check trend, lineage impact." },
-  { icon: Scale, title: "Deterministic rules", body: "Category-specific diagnostic rules always run — they are the fallback and the cross-check." },
-  { icon: FileSearch, title: "Structured context", body: "Evidence is wrapped in an <untrusted_evidence> block; dataset text is treated as data, never instructions." },
-  { icon: Sparkles, title: "Local LLM (optional)", body: "Ollama with a JSON-schema constrained response, temperature 0. No paid APIs, no data leaves the machine." },
-  { icon: Fingerprint, title: "Grounding check", body: "Every cited evidence ID and asset must exist, and the category must match the detector — or the output is rejected." },
-  { icon: Lock, title: "Allow-listed action", body: "The model can only explain. Remediation templates are chosen deterministically and need human approval." },
+  { icon: Database, title: "Gather the facts", body: "Failed checks, sample rows, logs and run history" },
+  { icon: Scale, title: "Rules diagnose", body: "Always runs, needs no AI" },
+  { icon: Sparkles, title: "AI, only if needed", body: "Through the AI gateway, on this computer" },
+  { icon: Fingerprint, title: "Check the citations", body: "Made-up evidence gets the answer thrown out" },
+  { icon: Lock, title: "Suggest a safe fix", body: "Picked by rules, run only after approval" },
 ];
 
 export default function InvestigatorPage() {
   const qc = useQueryClient();
   const health = useQuery({ queryKey: ["health"], queryFn: api.health });
-  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
   const incidents = useQuery({ queryKey: ["incidents", "investigator"], queryFn: () => api.incidents({ page_size: 25 }) });
   const [picked, setSel] = useState<string | null>(null);
   const sel = picked ?? incidents.data?.items[0]?.id ?? null;
@@ -44,44 +41,32 @@ export default function InvestigatorPage() {
 
   return (
     <>
-      <PageHeader eyebrow="AI Investigator" title="Evidence-grounded incident analysis"
-        description="Every diagnosis cites collected evidence. Without a local model, rules produce it and say so." />
+      <PageHeader eyebrow="AI Investigator" title="Why did it break?"
+        description="Every diagnosis is built from recorded evidence and points to it, so you can check it yourself." />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <Card className="overflow-hidden">
-          <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-            {STAGES.map((st, i) => (
-              <motion.div key={st.title} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                className="bg-surface p-4">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg border border-border bg-surface-2 text-accent-2"><st.icon className="h-3.5 w-3.5" /></span>
-                  <span className="font-mono text-[10.5px] text-faint">0{i + 1}</span>
-                  <span className="text-[13px] font-semibold text-text">{st.title}</span>
-                </div>
-                <p className="mt-2 text-[12px] leading-relaxed text-muted">{st.body}</p>
-              </motion.div>
-            ))}
-          </div>
-        </Card>
-        <Card>
-          <CardHeader title="Model runtime" icon={llm?.available ? <Bot className="h-3.5 w-3.5 text-accent-2" /> : <Cpu className="h-3.5 w-3.5 text-faint" />} />
-          <div className="space-y-3 border-t border-border px-5 py-4 text-[13px]">
-            {!llm ? <Skeleton className="h-20" /> : (
-              <>
-                <div className="flex items-center gap-2">
-                  {llm.available ? <CheckCircle2 className="h-4 w-4 text-good" /> : <XCircle className="h-4 w-4 text-muted" />}
-                  <span className="text-text">{llm.available ? "Ollama available" : "Ollama not available"}</span>
-                </div>
-                <div className="text-xs text-muted">Model <span className="font-mono text-text-2">{llm.model}</span> · {settings.data?.llm.url}</div>
-                <div className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-[11.5px] leading-relaxed text-muted">
-                  {llm.available ? "Investigations will request a structured diagnosis from the local model, then validate and ground it."
-                    : <>Running in <b className="text-text-2">rules-based mode</b>: {llm.detail}. To enable: install Ollama, then <code className="font-mono text-text-2">ollama pull {llm.model}</code>.</>}
-                </div>
-              </>
-            )}
-          </div>
-        </Card>
-      </div>
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[14px] font-semibold text-text">How a diagnosis is made</h2>
+          {!llm ? <Skeleton className="h-6 w-56" /> : (
+            <span className="inline-flex items-center gap-2 text-[12.5px] text-muted">
+              {llm.available ? <CheckCircle2 className="h-4 w-4 text-good" /> : <Cpu className="h-4 w-4 text-faint" />}
+              {llm.available ? <>AI model <span className="font-mono text-text-2">{llm.model}</span> is running</>
+                : <>No AI model installed, so the rules answer. <Link href="/governance" className="text-accent hover:underline">Why?</Link></>}
+            </span>
+          )}
+        </div>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          {STAGES.map((st, i) => (
+            <li key={st.title} className="relative flex gap-3 rounded-xl border border-border bg-surface-2 p-3">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent"><st.icon className="h-4 w-4" /></span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-text">{i + 1}. {st.title}</span>
+                <span className="block text-[12px] leading-snug text-muted">{st.body}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Card>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
         <Card className="h-fit">
