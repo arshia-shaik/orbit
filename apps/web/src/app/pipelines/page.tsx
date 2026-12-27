@@ -72,7 +72,7 @@ export default function PipelinesPage() {
                           <td className="whitespace-nowrap px-3 py-3 text-xs tabular text-text-2">{num(p.last_run?.input_rows)}<div className="text-faint">{compact(p.records_processed)} total</div></td>
                           <td className="px-3 py-3 text-xs">
                             {p.last_run && (
-                              <span className="inline-flex gap-1">
+                              <span className="inline-flex gap-1 whitespace-nowrap">
                                 <Badge tone="good">{p.last_run.checks_passed} ✓</Badge>
                                 {p.last_run.checks_failed > 0 && <Badge tone="critical">{p.last_run.checks_failed} ✕</Badge>}
                                 {p.last_run.checks_warned > 0 && <Badge tone="warning">{p.last_run.checks_warned} !</Badge>}
@@ -81,7 +81,7 @@ export default function PipelinesPage() {
                           </td>
                           <td className="px-3 py-3">
                             <RunStrip statuses={p.recent_statuses} />
-                            <div className="mt-1 text-[10.5px] text-faint">{pct(p.success_rate, 0)} success · {p.total_runs} runs</div>
+                            <div className="mt-1 whitespace-nowrap text-[10.5px] text-faint">{pct(p.success_rate, 0)} success · {p.total_runs} run{p.total_runs === 1 ? "" : "s"}</div>
                           </td>
                           <td className="px-5 py-3 text-right">
                             <Link href={`/pipelines/${p.id}`} className="text-muted hover:text-accent" aria-label={`Open ${p.id}`}><ArrowRight className="h-4 w-4" /></Link>
