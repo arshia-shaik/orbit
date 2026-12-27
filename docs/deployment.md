@@ -20,6 +20,15 @@ Verification status: the compose file validates (`docker compose config`), and t
 entrypoint and the Next.js standalone build were run locally. CI builds both images on every push
 (`.github/workflows/ci.yml`).
 
+## GitHub Codespaces (implemented)
+
+`.devcontainer/` gives a one-click cloud environment: Python 3.12 and Node 22, `setup.sh` installs
+dependencies and generates the baseline, `start.sh` starts the API on :8000 and the console on :3000.
+Only port 3000 is forwarded: the console runs with `NEXT_PUBLIC_API_URL=""` and
+`ORBIT_API_PROXY=http://localhost:8000`, so Next.js proxies `/api/*` (including the SSE stream) to the
+API on the same origin. This mode was verified locally: all three browser E2E flows pass through the
+proxy. The local LLM is disabled by default there (a 4-core Codespace is too slow for an 8B model).
+
 ## Mode B: public portfolio showcase (designed; read-only mode implemented)
 
 Goal: let anyone click through ORBIT without exposing destructive endpoints, and without claiming

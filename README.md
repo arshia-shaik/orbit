@@ -59,11 +59,22 @@ you to approve** the fix, because nothing executes without a human. The full run
 
 ## Quick start
 
+### Run it in your browser (no install)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/arshia-shaik/orbit?quickstart=1)
+
+Click the button: GitHub builds a cloud machine, installs everything, generates the data and starts
+both servers (first start takes a few minutes). The console opens on the forwarded port 3000, which
+also proxies the API, so nothing else needs configuring. The AI model is off in Codespaces, so the
+rules answer every diagnosis and the screens say so; see "Enable the local LLM" to turn it on.
+
+### Run it on your machine
+
 **Prerequisites:** [uv](https://docs.astral.sh/uv/) and [pnpm](https://pnpm.io/) with Node 20+.
 Ollama is optional; ORBIT runs fully offline without it.
 
 ```bash
-git clone <this repo> orbit && cd orbit
+git clone https://github.com/arshia-shaik/orbit.git && cd orbit
 make install          # uv sync + pnpm install
 make reset            # build the baseline, migrate, replay 14 healthy days (~15 s)
 make dev              # API on :8000 and console on :3000
@@ -95,10 +106,13 @@ The API container runs `orbit.cli ensure` on start: it migrates, and bootstraps 
 <summary>Enable the local LLM (optional)</summary>
 
 ```bash
-ollama pull llama3.1:8b      # any instruction model; set ORBIT_OLLAMA_MODEL to change it
-ollama serve
+# install Ollama (Windows: winget install Ollama.Ollama, macOS/Linux: https://ollama.com/download)
+ollama pull llama3.1:8b      # standard tier (critical and high-severity incidents)
+ollama pull llama3.2:3b      # small tier
 ```
-ORBIT detects it automatically. Diagnoses that pass validation are then labelled `LLM · <model>`.
+ORBIT detects it automatically; the AI gateway (`pipelines/ai/policy.yaml`) decides when to use it.
+On a CPU-only machine a diagnosis takes a few minutes, so set `ORBIT_OLLAMA_TIMEOUT_S=300` in `.env`.
+Diagnoses that pass validation are labelled `LLM · <model>`.
 </details>
 
 ---

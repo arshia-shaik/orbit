@@ -31,7 +31,7 @@ export default function SettingsPage() {
                   ["Baseline integrity", <span key="b" className="inline-flex items-center gap-1.5"><Ok ok={h.data.baseline === "verified"} />{h.data.baseline}</span>],
                   ["LLM", <span key="l" className="inline-flex items-center gap-1.5"><Ok ok={h.data.llm.available} />{h.data.llm.available ? h.data.llm.model : "rules-based fallback"}</span>],
                   ["Mode", h.data.read_only ? <Badge key="m" tone="warning">read-only showcase</Badge> : <Badge key="m" tone="good">full local demo</Badge>],
-                  ["API endpoint", <Mono key="e">{API_URL}</Mono>],
+                  ["API endpoint", <Mono key="e">{API_URL || "same origin (proxied)"}</Mono>],
                 ]} />
               )}
               <div className="mt-4 flex flex-wrap gap-2">

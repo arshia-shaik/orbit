@@ -1,0 +1,20 @@
+{
+  "name": "ORBIT",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "containerEnv": {
+    "NEXT_PUBLIC_API_URL": "",
+    "ORBIT_API_PROXY": "http://localhost:8000",
+    "ORBIT_OLLAMA_ENABLED": "false"
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "ORBIT console", "onAutoForward": "openBrowser" },
+    "8000": { "label": "ORBIT API (proxied through 3000)", "onAutoForward": "silent" }
+  }
+}
