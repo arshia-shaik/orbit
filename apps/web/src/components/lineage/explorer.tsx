@@ -140,7 +140,7 @@ function Graph({ graph }: { graph: LineageGraph }) {
         >
           <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--border-strong)" />
           <Controls showInteractive={false} position="bottom-left" />
-          {!selected && <MiniMap position="bottom-right" pannable zoomable maskColor="color-mix(in oklab, var(--bg) 70%, transparent)"
+          {!selected && <MiniMap className="max-md:!hidden" position="bottom-right" pannable zoomable maskColor="color-mix(in oklab, var(--bg) 70%, transparent)"
             nodeColor={(n) => toneVar[HEALTH[(n.data as unknown as AssetNodeData).health?.status ?? "UNKNOWN"].tone]} nodeBorderRadius={4} />}
         </ReactFlow>
         <div className="pointer-events-none absolute bottom-3 left-14 hidden gap-4 rounded-lg border border-border bg-surface/90 px-3 py-1.5 text-[10.5px] text-muted backdrop-blur md:flex">
