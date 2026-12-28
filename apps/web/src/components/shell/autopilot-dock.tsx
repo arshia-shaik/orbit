@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, CheckCircle2, Hand, Loader2, Play, RotateCcw, ShieldCheck, Square, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Hand, Loader2, Play, RotateCcw, ShieldCheck, Square, X } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { STEPS, useAutopilot } from "@/lib/autopilot";
 import { cn } from "@/lib/format";
@@ -15,6 +16,20 @@ export function AutopilotDock() {
   const visible = a.status !== "idle";
   const step = STEPS[a.step];
   const elapsed = a.facts.startedAt && a.facts.finishedAt ? (a.facts.finishedAt - a.facts.startedAt) / 1000 : null;
+  const upcoming = STEPS[a.step + 1];
+  const { status, next } = a;
+
+  // Presenter shortcut: the right arrow (or a clicker's "next") advances a paused step. Approval is click-only.
+  useEffect(() => {
+    if (status !== "paused") return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [status, next]);
 
   return (
     <AnimatePresence>
@@ -33,7 +48,7 @@ export function AutopilotDock() {
               {STEPS.map((s, i) => (
                 <div key={s.key} className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3" title={s.title}>
                   <motion.div className={cn("h-full rounded-full", a.status === "error" && i === a.step ? "bg-critical" : i === a.step && a.status === "awaiting-approval" ? "bg-warning" : "bg-accent")}
-                    initial={false} animate={{ width: i < a.step || a.status === "done" ? "100%" : i === a.step ? "55%" : "0%" }}
+                    initial={false} animate={{ width: i < a.step || a.status === "done" || (i === a.step && a.status === "paused") ? "100%" : i === a.step ? "55%" : "0%" }}
                     transition={{ duration: 0.5 }} />
                 </div>
               ))}
@@ -46,7 +61,7 @@ export function AutopilotDock() {
                   : a.status === "done" ? "border-good/40 bg-good/10 text-good" : "border-accent/30 bg-accent/10 text-accent")}>
                 {a.status === "awaiting-approval" ? <Hand className="h-4 w-4" />
                   : a.status === "error" ? <AlertTriangle className="h-4 w-4" />
-                  : a.status === "done" ? <CheckCircle2 className="h-4 w-4" />
+                  : a.status === "done" || a.status === "paused" ? <CheckCircle2 className="h-4 w-4" />
                   : a.status === "stopped" ? <Square className="h-3.5 w-3.5" />
                   : <Loader2 className="h-4 w-4 animate-spin" />}
               </div>
@@ -54,7 +69,7 @@ export function AutopilotDock() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.12em] text-faint">
                   Guided demo · step {a.step + 1}/{STEPS.length} · {step.route}
-                  <span className="ml-auto normal-case tracking-normal">live API · nothing scripted</span>
+                  <span className="ml-auto normal-case tracking-normal">{a.status === "running" ? "working…" : "live API · nothing scripted"}</span>
                 </div>
                 <AnimatePresence mode="wait">
                   <motion.div key={`${a.step}-${a.status}-${a.narration}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
@@ -76,15 +91,23 @@ export function AutopilotDock() {
                 )}
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {a.status === "paused" && upcoming && (
+                    <>
+                      <Button variant="primary" size="sm" onClick={a.next} autoFocus>
+                        Next: {upcoming.title} <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="text-[11px] text-faint">or press →</span>
+                    </>
+                  )}
                   {a.status === "awaiting-approval" && (
                     <Button variant="primary" size="sm" onClick={a.approve}>
                       <ShieldCheck className="h-3.5 w-3.5" /> Approve &amp; execute
                     </Button>
                   )}
-                  {(a.status === "running" || a.status === "awaiting-approval") && (
+                  {(a.status === "running" || a.status === "paused" || a.status === "awaiting-approval") && (
                     <Button variant="ghost" size="sm" onClick={a.stop}><Square className="h-3 w-3" /> Stop</Button>
                   )}
-                  {a.facts.incident && a.status !== "running" && a.status !== "awaiting-approval" && (
+                  {a.facts.incident && (a.status === "done" || a.status === "error" || a.status === "stopped") && (
                     <Link href={`/incidents/${a.facts.incident.id}`} className="text-xs font-medium text-accent hover:underline">
                       Open {a.facts.incident.id} →
                     </Link>
@@ -119,11 +142,11 @@ export function AutopilotButton({ className, size = "sm", label = "Guided demo",
   className?: string; size?: "sm" | "md" | "lg"; label?: string; variant?: "outline" | "primary" | "secondary";
 }) {
   const a = useAutopilot();
-  const busy = a.status === "running" || a.status === "awaiting-approval";
+  const busy = a.status === "running" || a.status === "paused" || a.status === "awaiting-approval";
   return (
     <Button size={size} variant={variant} className={className} onClick={a.start} disabled={busy}>
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
-      {busy ? "Demo running…" : label}
+      {busy ? "Demo in progress" : label}
     </Button>
   );
 }

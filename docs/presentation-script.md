@@ -64,23 +64,24 @@ local), browser zoom at 100%, light theme. Open the **Overview**.
 > Below is how ORBIT works in four steps: check every delivery, hold bad data back, explain the
 > cause, fix it with approval. Each step has a live count from the database."
 
-### Step 2. The guided demo (2 minutes)
-**Click:** "Watch a recovery (25 s demo)".
-**Say while it runs:**
-> "This is not a recording. The demo is driving the real system through its normal buttons.
-> It just broke today's orders file on purpose: the shop's export sent some orders twice.
-> ORBIT detected it, held the file back, and opened an incident. Now it is tracing which
-> dashboards would have shown wrong numbers. Now it is investigating, then testing a fix on a
-> copy of the data."
+### Step 2. The guided demo (2 to 3 minutes, you set the pace)
+**Click:** "Watch a recovery (step by step)". Each step runs in about a second, then **waits for
+you**. Click **Next** (or press the right arrow key, or your presentation clicker) when you have
+finished explaining. The panel at the bottom always says what just happened.
 
-**When it stops at 'Human approval':**
-> "And here it stops. ORBIT never fixes anything on its own. I can see the before and after:
-> 13 of 14 checks passing before, 14 of 14 after, and every single row accounted for, nothing
-> silently dropped. Only now do I approve."
+| Step on screen | Say | Then |
+|---|---|---|
+| 1. Inject a fault (Chaos Lab) | "This isn't a recording, it's driving the real system. I just broke today's orders file on purpose: the shop's export sent some orders twice." | Next |
+| 2. Detect & open an incident | "ORBIT caught it instantly, held the whole file back so the dashboards keep yesterday's correct numbers, and opened an incident with a severity." | Next |
+| 3. Trace downstream impact (Data map) | "It works out which tables and dashboards would have shown wrong numbers, all the way to the executive dashboard. The sources upstream stay healthy." | Next |
+| 4. Investigate with evidence | "Now it diagnoses the cause. Every claim points to a piece of evidence. Here the rules were confident, so no AI was needed." | Next |
+| 5. Validate the fix in isolation | "It tests the fix on a copy: 13 of 14 checks before, 14 of 14 after, and every row accounted for. Nothing silently disappears." | Next |
+| 6. Human approval | "And here it stops. ORBIT never fixes anything on its own. Only a person can approve." | Click **Approve & execute** (no keyboard shortcut, on purpose) |
+| 7. Execute, verify, resolve | "It applied the fix, rebuilt the dashboards and re-checked everything. If the re-check had failed, it would have undone itself." | Next |
+| 8. Recovered | "Back to green, and every step is in the audit trail." | |
 
-**Click:** "Approve & execute". It goes back to green.
-> "It applied the fix, rebuilt the downstream tables, re-checked everything, and recorded every
-> step in an audit trail. If the re-check had failed, it would have rolled itself back."
+To run it again, click **Run again** in the panel (it starts a fresh run immediately). **Stop**
+ends it at any point; whatever happened so far is kept.
 
 ### Step 3. The incident page (1 minute)
 **Click:** the incident link (or Incidents, then the newest one).

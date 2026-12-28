@@ -21,7 +21,7 @@ A resumable checklist. ✅ means implemented **and** verified by running it. ⬜
 - ✅ Live updates over SSE (resumable, lifetime-capped) with a polling fallback
 - ✅ Isolated remediation validation with row accounting
 
-- ✅ Guided demo ("Watch a recovery"): drives the real API end to end and pauses for human approval
+- ✅ Guided demo ("Watch a recovery"): drives the real API end to end, presenter-paced (Next button or right arrow after each step, no fixed delays), and pauses for human approval
 - ✅ Architecture page: interactive data-plane / control-plane diagram with guarantees and code paths
 - ✅ Mission Control hero: platform verdict, orbit map of all 23 assets (live health) and a per-layer ledger
 - ✅ Visual system: glass surfaces with cursor spotlight, aurora backdrop, Space Grotesk display type, count-up KPIs, glowing lineage/lifecycle state; status green re-validated for colour-vision deficiency

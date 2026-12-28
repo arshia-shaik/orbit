@@ -73,7 +73,7 @@ export function PlatformHero({ overview }: { overview?: Overview }) {
               </>
             ) : (
               <>
-                {!health.data?.read_only && <AutopilotButton size="lg" label="Watch a recovery (25 s demo)" variant="primary" />}
+                {!health.data?.read_only && <AutopilotButton size="lg" label="Watch a recovery (step by step)" variant="primary" />}
                 <ButtonLink href="/chaos" variant="secondary" size="lg"><FlaskConical className="h-4 w-4" /> Break something on purpose</ButtonLink>
               </>
             )}

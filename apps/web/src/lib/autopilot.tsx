@@ -10,12 +10,13 @@ import type { Execution, Incident, Plan } from "./types";
 /**
  * Guided demo ("Autopilot").
  *
- * Drives the *real* recovery workflow end to end so a viewer can watch it happen:
- * every step is an ordinary API call (the same ones the buttons make) and every
- * page it navigates to renders live backend state. Nothing is scripted or mocked.
+ * Drives the *real* recovery workflow one step at a time so a presenter can explain it:
+ * every step is an ordinary API call (the same ones the buttons make) and every page it
+ * navigates to renders live backend state. Nothing is scripted or mocked.
  *
- * The one step it never performs on its own is approval: it stops and waits for a
- * human to click "Approve", because that is the platform's core safety property.
+ * Each step runs as fast as the system allows, then pauses until the presenter clicks
+ * "Next" (or presses the right arrow). Approval is never a keypress: it waits for an
+ * explicit click on "Approve", because that is the platform's core safety property.
  */
 
 export type StepKey = "inject" | "detect" | "impact" | "investigate" | "validate" | "approve" | "execute" | "done";
@@ -44,7 +45,7 @@ export interface AutopilotFacts {
 }
 
 interface State {
-  status: "idle" | "running" | "awaiting-approval" | "done" | "error" | "stopped";
+  status: "idle" | "running" | "paused" | "awaiting-approval" | "done" | "error" | "stopped";
   step: number;
   narration: string;
   facts: AutopilotFacts;
@@ -53,18 +54,17 @@ interface State {
 
 interface Ctx extends State {
   start: () => void;
+  next: () => void;
   approve: () => void;
   stop: () => void;
   dismiss: () => void;
 }
 
 const IDLE: State = { status: "idle", step: 0, narration: "", facts: {} };
-const AutopilotContext = createContext<Ctx>({ ...IDLE, start: () => {}, approve: () => {}, stop: () => {}, dismiss: () => {} });
+const AutopilotContext = createContext<Ctx>({ ...IDLE, start: () => {}, next: () => {}, approve: () => {}, stop: () => {}, dismiss: () => {} });
 export const useAutopilot = () => useContext(AutopilotContext);
 
 class Stopped extends Error {}
-
-const DWELL = 2600; // ms a viewer gets to read each screen before the next step
 
 export function AutopilotProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -72,6 +72,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(IDLE);
   const run = useRef(0); // generation counter: stop() invalidates an in-flight run
   const approval = useRef<((ok: boolean) => void) | null>(null);
+  const advance = useRef<(() => void) | null>(null); // resolves the current "Next" pause
 
   const scrollTo = (id: string) =>
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
@@ -85,6 +86,14 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       alive();
       facts = { ...facts, ...patch };
       setState({ status, step, narration, facts });
+    };
+    // show the result of a step, then wait for the presenter to click Next
+    const pause = async (step: number, narration: string, patch: Partial<AutopilotFacts> = {}) => {
+      await qc.invalidateQueries(); // the presenter explains this screen now, so it must show current state
+      set(step, narration, patch, "paused");
+      await new Promise<void>((resolve) => { advance.current = resolve; });
+      advance.current = null;
+      alive();
     };
 
     try {
@@ -101,21 +110,19 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       if (detail.simulation.status !== "COMPLETED") throw new Error(detail.simulation.error_message ?? "Simulation did not complete");
       const incident = detail.incidents[0];
       if (!incident) throw new Error("No incident was detected, the scenario should have produced one.");
-      await wait(1200);
+      await pause(0, `Fault injected and the platform cycle ran: ${detail.simulation.result?.failed_runs ?? 1} pipeline run failed its contract checks.`, { simulationId: sim.id });
 
       // 2, detect
-      set(1, `Contract check ${incident.check_id ?? ""} failed, so the whole batch was held, nothing reached clean tables. ${incident.id} opened with severity ${incident.severity}.`,
-        { incident });
       router.push(`/incidents/${incident.id}`);
-      await wait(DWELL + 800);
+      await pause(1, `Contract check ${incident.check_id ?? ""} failed, so the whole batch was held: nothing reached clean tables. ${incident.id} opened with severity ${incident.severity}.`,
+        { incident });
 
       // 3, impact
       const trav = await api.traverse(incident.asset_id);
       const impacted = trav.downstream.length;
-      set(2, `Breadth-first traversal of the lineage graph: ${impacted} downstream assets, through to the executive dashboard, are potentially impacted. Upstream sources stay healthy.`,
-        { impacted });
       router.push(`/lineage?asset=${encodeURIComponent(incident.asset_id)}`);
-      await wait(DWELL + 1400);
+      await pause(2, `Breadth-first traversal of the lineage graph: ${impacted} downstream assets, through to the executive dashboard, are potentially impacted. Upstream sources stay healthy.`,
+        { impacted });
 
       // 4, investigate
       set(3, "Collecting evidence (failed check, sample records, run history, lineage) and running the investigator. Every claim must cite evidence that exists.");
@@ -125,9 +132,8 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       if (!inv.plan) throw new Error("The investigator did not propose a remediation for this incident.");
       const cites = inv.investigation.grounding?.cited_evidence?.length ?? 0;
       const mode = inv.investigation.engine === "llm" ? "a local LLM (grounding-checked)" : "deterministic rules (no LLM available)";
-      set(3, `Diagnosis produced by ${mode}, citing ${cites} evidence items. It proposed the allow-listed template ${inv.plan.template}.`,
+      await pause(3, `Diagnosis produced by ${mode}, citing ${cites} evidence items. It proposed the allow-listed template ${inv.plan.template}.`,
         { plan: inv.plan, investigationMode: inv.investigation.engine, citations: cites });
-      await wait(DWELL + 600);
 
       // 5, validate
       set(4, "Running the fix on an isolated copy of the held batch and re-executing every contract check. Production data is untouched.");
@@ -135,11 +141,11 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       const validated = await api.validatePlan(inv.plan.id);
       if (validated.status !== "VALIDATED") throw new Error(validated.validation.error ?? `Validation ended as ${validated.status}`);
       const acct = validated.validation.accounting ?? {};
-      set(4, `All blocking checks pass on the candidate, and every input row is accounted for (${acct.input_rows ?? "?"} in → published, collapsed or quarantined). Balanced: no silent loss.`,
+      await pause(4, `All blocking checks pass on the candidate, and every input row is accounted for (${acct.input_rows ?? "?"} in → published, collapsed or quarantined). Balanced: no silent loss.`,
         { plan: validated });
-      await wait(DWELL);
 
       // 6, approve (human)
+      await qc.invalidateQueries();
       set(5, "ORBIT never executes a fix on its own. Review the before/after checks and row accounting, then approve.", {}, "awaiting-approval");
       const ok = await new Promise<boolean>((resolve) => { approval.current = resolve; });
       approval.current = null;
@@ -153,9 +159,8 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
       const ex = await api.executePlan(validated.id);
       if (ex.execution.status !== "SUCCEEDED") throw new Error(ex.execution.error_message ?? `Execution ${ex.execution.status}`);
       await qc.invalidateQueries();
-      set(6, `Verified: re-audit passed and ${ex.execution.verification?.downstream_runs?.length ?? 0} downstream models rebuilt. ${incident.id} is resolved.`,
+      await pause(6, `Verified: re-audit passed and ${ex.execution.verification?.downstream_runs?.length ?? 0} downstream models rebuilt. ${incident.id} is resolved.`,
         { execution: ex.execution });
-      await wait(DWELL);
 
       // 8, done
       set(7, "Back to green, and every step is in the append-only audit trail.", { finishedAt: Date.now() }, "done");
@@ -168,15 +173,17 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
   }, [router, qc]);
 
   const approve = useCallback(() => approval.current?.(true), []);
+  const next = useCallback(() => advance.current?.(), []);
   const stop = useCallback(() => {
     run.current++;
     approval.current?.(false);
+    advance.current?.();
     setState((s) => ({ ...s, status: "stopped" }));
   }, []);
   const dismiss = useCallback(() => { run.current++; setState(IDLE); }, []);
 
   return (
-    <AutopilotContext.Provider value={{ ...state, start: () => void start(), approve, stop, dismiss }}>
+    <AutopilotContext.Provider value={{ ...state, start: () => void start(), next, approve, stop, dismiss }}>
       {children}
     </AutopilotContext.Provider>
   );
